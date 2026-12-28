@@ -1,0 +1,169 @@
+/* 手機友善（2026-11-26，照「備課 App 準則 1」：老師用手機就能備完課）
+   只在手機寬度（600px 以下）生效，電腦版不受影響。
+   - 能按的東西至少 44px 高（手指好按）
+   - 字不小於 13px
+   - 鼓面、音符圖案放大，不用放大畫面就看得清楚
+   這個檔放在最後載入，用 !important 蓋過各頁原本比較小的尺寸。 */
+@media (max-width: 600px) {
+  /* ---------- 按鈕、選項：手指好按 ---------- */
+  .tabs .tab { min-height: 44px !important; }
+  .drum-colors .dc-toggle { min-height: 44px !important; padding-left: 6px; padding-right: 12px; }
+  .practice-controls .btn, .practice-controls #btn-home, #btn-more { min-height: 44px !important; font-size: 15px !important; }
+  .btn, .btn.small { min-height: 44px !important; }
+  .chip, .r-chips .chip, .r-chips.small .chip, .presets .chip { min-height: 44px !important; padding-left: 14px !important; padding-right: 14px !important; font-size: 15px !important; }
+  select, .r-rep select { min-height: 44px !important; }
+  .more-close { min-height: 44px !important; padding-left: 18px !important; padding-right: 18px !important; }
+  input[type="range"] { min-height: 44px !important; }
+  .r-rep { min-height: 44px; gap: 10px; }
+  .r-rep input[type="checkbox"], .toggles input[type="checkbox"], .act-sfx input[type="checkbox"] { width: 22px !important; height: 22px !important; }
+  .toggles label, .act-sfx, .act-tools > *, .act-opts label { min-height: 44px !important; }
+  .mic-btn { min-width: 44px !important; min-height: 44px !important; }
+
+  /* ---------- 字不要太小 ---------- */
+  .act-group-btn small { font-size: 13px !important; }
+  .rl-tag { font-size: 13px !important; }
+  .seal { font-size: 13px !important; }
+  .daily { font-size: 13px !important; }
+
+  /* ---------- 圖看得清楚 ---------- */
+  /* 課堂活動、遊戲、鼓靈感應的鼓面：撐滿手機寬度（原本最寬 310px） */
+  .act-drum-col .drum-host { max-width: none !important; width: 100%; }
+  /* 音符大家族的音符／休止符圖案放大 */
+  .r-sym { height: 84px !important; }
+
+  /* 分頁一排放不下要左右滑：右邊淡出，提示後面還有 */
+  .tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 28px !important; }
+}
+
+/* =====================================================================
+   卡片式手機版（2026-11-26，照 Claude Design 設計稿
+   https://claude.ai/artifact/7tcnaJXt8pq86bpesB7ABJ ）
+   電腦版：使用說明的總覽、上方列、上下張都不顯示。
+   ===================================================================== */
+.hc-index, .hc-bar, .hc-pager { display: none; }
+
+@media (max-width: 600px) {
+  /* ---------- 使用說明：卡片總覽 ---------- */
+  #view-help .help { gap: 12px; }
+  #view-help .help:not(.hc-open) > article.help-card { display: none; }
+  #view-help .help:not(.hc-open) .hc-index { display: flex; flex-direction: column; gap: 12px; }
+  .hc-head h2 { margin: 0; font-size: 26px; color: #22402f; letter-spacing: 1px; }
+  .hc-head p { margin: 2px 0 0; font-size: 15px; color: #586753; }
+  .hc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hc-card { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-height: 108px; padding: 12px; border-radius: 16px; background: #fffdf6; border: 1px solid #d6dacb; box-shadow: 0 2px 8px #2b3c2410; font: inherit; text-align: left; color: #22302a; cursor: pointer; }
+  .hc-card:active { transform: translateY(1px); }
+  .hc-card:focus-visible { outline: 3px solid #377762; outline-offset: 2px; }
+  .hc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+  .hc-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-family: var(--num); font-size: 17px; font-weight: 700; }
+  .hc-tag { font-size: 13px; color: #8a6a24; padding: 1px 7px; border-radius: 999px; background: #f6ecd2; white-space: nowrap; }
+  .hc-card b { font-size: 16px; color: #22402f; }
+  .hc-line { font-size: 13px; line-height: 1.45; color: #5c6956; }
+  .hc-b .hc-mark { background: #e3ecf8; color: #2f6db5; } .hc-g .hc-mark { background: #e8f0e1; color: #2f5a43; }
+  .hc-o .hc-mark { background: #fbe9dc; color: #a14f12; } .hc-y .hc-mark { background: #f6ecd2; color: #8a6a24; }
+  #view-help .help-tour { background: #39684f !important; color: #fffdf6; border-color: #39684f !important; }
+  #view-help .help-tour b, #view-help .help-tour p { color: #fffdf6; }
+  #view-help .help-tour .btn { background: #fffdf6 !important; color: #2f4a37 !important; border-color: #fffdf6 !important; }
+
+  /* ---------- 使用說明：打開一則 ---------- */
+  #view-help .help.hc-open > article.help-card:not(.hc-on), #view-help .help.hc-open > .help-tour, #view-help .help.hc-open .hc-index { display: none; }
+  #view-help .help.hc-open .hc-bar { display: flex; align-items: center; justify-content: space-between; }
+  .hc-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px 0 8px; border-radius: 10px; border: 1px solid #a9bba5; background: #fffdf6; color: #2f4a37; font: inherit; font-size: 15px; cursor: pointer; }
+  .hc-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .hc-pos { font-size: 13px; color: #6a7566; }
+  #view-help .help.hc-open .hc-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .hc-pager button { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 56px; padding: 6px 12px; border-radius: 12px; border: 1px solid #a9bba5; background: #fffdf6; color: #2f4a37; font: inherit; text-align: left; cursor: pointer; }
+  .hc-pager button span { font-size: 13px; color: #6a7566; }
+  .hc-pager button b { font-size: 15px; }
+  .hc-pager .hc-next { grid-column: 2; align-items: flex-end; text-align: right; background: #39684f; border-color: #39684f; color: #fffdf6; }
+  .hc-pager .hc-next span { color: #fffdf6cc; }
+  /* 文章裡一個名詞一張小卡，不整段疊在一起 */
+  #view-help .help-card { padding: 16px 14px 18px !important; }
+  #view-help .help-terms { gap: 10px; }
+  #view-help .help-terms > div, #view-help .help-terms > div:first-child { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid #d6dacb; border-radius: 14px; background: #fbfaf3; box-shadow: 0 1px 4px #2b3c240d; }
+  #view-help .help-terms dt { font-size: 16px; }
+  #view-help .help-terms dd { font-size: 15px; line-height: 1.65; }
+  #view-help .help-steps { gap: 10px; }
+  #view-help .help-steps > li { padding: 12px 12px 12px 54px; border: 1px solid #d6dacb; border-radius: 14px; background: #fbfaf3; }
+  #view-help .help-steps > li::before { left: 12px; top: 12px; }
+
+  /* ---------- 課堂活動、遊戲挑戰、鼓靈感應：大標語收起來，只留一句說明 ---------- */
+  #view-games .practice-intro h2, #view-play .practice-intro h2, #view-listen .practice-intro h2 { display: none; }
+  #view-games .intro-note, #view-play .intro-note, #view-listen .intro-note { font-size: 15px !important; max-width: none !important; color: #586753; }
+  #view-games .practice-intro, #view-play .practice-intro { gap: 10px; }
+
+  /* ---------- 課堂活動：一個活動一張橫向大卡（圖示｜名稱和說明｜堂次和箭頭） ---------- */
+  #view-games .act-pick, #view-games .act-pick-3 { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
+  #view-games .act-card { display: grid; grid-template-columns: 44px minmax(0, 1fr) 16px; grid-template-areas: "ic t go" "ic d go" "ic tag go"; column-gap: 12px; row-gap: 3px; align-items: center; min-height: 72px; padding: 10px 12px !important; border-radius: 16px; }
+  #view-games .act-card::before, #view-games .act-card.is-on::before { grid-area: ic; position: static; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #e3ecf8; color: #2f6db5; font-family: var(--num); font-size: 18px; font-weight: 700; line-height: 1; }
+  #view-games .act-card b { grid-area: t; font-size: 16px; }
+  #view-games .act-card span { grid-area: d; display: block !important; font-size: 13px; line-height: 1.45; }
+  #view-games .act-card small { grid-area: tag; justify-self: start; margin: 0; padding: 1px 8px; border-radius: 999px; background: #f6ecd2; color: #8a6a24; font-size: 13px; line-height: 1.4; }
+  #view-games .act-card::after { content: ""; grid-area: go; justify-self: end; width: 9px; height: 9px; margin-right: 4px; border-top: 2.4px solid #39684f; border-right: 2.4px solid #39684f; transform: rotate(45deg); }
+  #view-games .act-card.is-on { background: #e8f0e1; border: 2px solid #39684f; padding: 9px 11px !important; }
+  .act-card[data-game="num"]::before { content: "1" !important; } .act-card[data-game="sol"]::before { content: "Do" !important; font-size: 15px !important; }
+  .act-card[data-game="ear"]::before { content: "聽" !important; } .act-card[data-game="run"]::before { content: "計" !important; } .act-card[data-game="hand"]::before { content: "手" !important; }
+  .act-card[data-rtool]::before { background: #f6ecd2 !important; color: #8a6a24 !important; }
+  .act-card[data-rtool="family"]::before { content: "♪" !important; } .act-card[data-rtool="tap"]::before { content: "敲" !important; } .act-card[data-rtool="quiz"]::before { content: "算" !important; }
+  .act-card[data-sgame]::before { background: #e8f0e1 !important; color: #2f5a43 !important; }
+  .act-card[data-sgame="name"]::before { content: "唱" !important; } .act-card[data-sgame="place"]::before { content: "線" !important; } .act-card[data-sgame="sign"]::before { content: "號" !important; }
+
+  /* ---------- 遊戲挑戰：每個遊戲一張有色塊的卡 ---------- */
+  #view-play > .act-pick { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
+  #view-play .act-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "ic t" "ic d" "ic tag"; column-gap: 0; row-gap: 3px; align-content: center; min-height: 100px; padding: 0 !important; overflow: hidden; border-radius: 18px; }
+  #view-play .act-card::before, #view-play .act-card.is-on::before { grid-area: ic; grid-row: 1 / -1; position: static; display: grid; place-items: center; width: auto; height: 100%; border-radius: 0; color: #fffdf6; font-family: var(--num); font-size: 26px; font-weight: 700; line-height: 1; }
+  #view-play .act-card b { grid-area: t; padding: 10px 12px 0; font-size: 17px; }
+  #view-play .act-card span { grid-area: d; display: block !important; padding: 0 12px; font-size: 14px; line-height: 1.5; }
+  #view-play .act-card small { grid-area: tag; justify-self: start; margin: 2px 12px 10px; padding: 1px 8px; border-radius: 999px; background: #e8f0e1; color: #2f5a43; font-size: 13px; }
+  #view-play .act-card.is-on { border: 2px solid #39684f; padding: 0 !important; }
+  .act-card[data-ptool="simon"]::before { content: "接" !important; background: #2f6db5 !important; } .act-card[data-ptool="pitch"]::before { content: "鐵" !important; background: #39684f !important; }
+  .act-card[data-ptool="echo"]::before { content: "回" !important; background: #c0601a !important; } .act-card[data-ptool="guess"]::before { content: "歌" !important; background: #8a6a24 !important; }
+  .act-card[data-ptool="relay"]::before { content: "力" !important; background: #a84c3e !important; }
+
+  /* ---------- 鼓靈感應：感應卡＋敲過的音卡 ---------- */
+  #view-listen .ls-board, #view-listen .ls-seq-board { border-radius: 18px; padding: 14px !important; }
+  #view-listen .act-btns { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+  #view-listen .ls-mic { grid-column: 1 / -1; min-height: 56px !important; font-size: 18px !important; border-radius: 14px; }
+  #view-listen #ls-play, #view-listen #ls-clear { min-height: 48px !important; border-radius: 12px; }
+  #view-listen .ls-sens { display: flex; flex-direction: column; gap: 6px; }
+  #view-listen .ls-sens .r-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: #eef1e7; }
+  #view-listen .ls-sens .chip { border: 0 !important; border-radius: 9px !important; }
+
+  /* ---------- 五線譜轉簡譜：大卡 ---------- */
+  #view-convert .drop { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: center; text-align: left; padding: 16px !important; border-radius: 18px !important; border: 0 !important; background: #39684f !important; color: #fffdf6; }
+  #view-convert .drop-ic { grid-row: 1 / 3; width: 52px !important; height: 52px !important; padding: 12px; box-sizing: border-box; border-radius: 14px; background: #fffdf626; stroke: #fffdf6 !important; color: #fffdf6; margin: 0 !important; }
+  #view-convert .drop-main { margin: 0 !important; font-size: 17px !important; color: #fffdf6 !important; }
+  #view-convert .drop-main .link { color: #f2d27a !important; }
+  #view-convert .drop-sub { margin: 0 !important; font-size: 13px !important; color: #fffdf6d9 !important; }
+  #view-convert #btn-blank { grid-column: 1 / -1; justify-content: center; min-height: 52px !important; margin-top: 6px; border-radius: 14px; background: #fffdf6 !important; color: #22402f !important; border-color: #fffdf6 !important; font-size: 16px !important; }
+  #view-convert .panel { border-radius: 18px; }
+}
+@media (max-width: 600px) {
+  /* 手機不能拖檔案：只留「選樂譜檔」，整段字當按鈕 */
+  #view-convert .drop-drag { display: none; }
+  #view-convert .drop-main .link { display: inline-flex; align-items: center; min-height: 44px; color: #fffdf6 !important; font-weight: 700; text-decoration: none; }
+  #view-convert .drop-main .link::before { content: "匯入樂譜檔："; }
+  /* 鼓靈感應：鼓面小一點，感應卡在第一個畫面就看得到 */
+  #view-listen .act-drum-col .drum-host { max-width: 240px !important; margin: 0 auto !important; }
+  #view-listen .act-stage { gap: 10px; }
+}
+/* ---------- 卡片式手機版：深色模式 ---------- */
+@media (max-width: 600px) {
+  :root[data-theme="dark"] .hc-head h2 { color: #e6efe3; }
+  :root[data-theme="dark"] .hc-head p, :root[data-theme="dark"] .hc-pos { color: #aebdac; }
+  :root[data-theme="dark"] .hc-card, :root[data-theme="dark"] .hc-back, :root[data-theme="dark"] .hc-pager button:not(.hc-next) { background: #18211c; border-color: #34463b; color: #dfe6dc; box-shadow: none; }
+  :root[data-theme="dark"] .hc-card b { color: #e6efe3; }
+  :root[data-theme="dark"] .hc-line, :root[data-theme="dark"] .hc-pager button span { color: #aebdac; }
+  :root[data-theme="dark"] .hc-tag, :root[data-theme="dark"] #view-games .act-card small { background: #3a3220; color: #e8c877; }
+  :root[data-theme="dark"] .hc-b .hc-mark, :root[data-theme="dark"] #view-games .act-card::before { background: #1d2c40; color: #8fb6e8; }
+  :root[data-theme="dark"] .hc-g .hc-mark, :root[data-theme="dark"] #view-games .act-card[data-sgame]::before { background: #22352a !important; color: #a9d6bb !important; }
+  :root[data-theme="dark"] .hc-o .hc-mark { background: #3a2618; color: #f3b07a; }
+  :root[data-theme="dark"] .hc-y .hc-mark, :root[data-theme="dark"] #view-games .act-card[data-rtool]::before { background: #3a3220 !important; color: #e8c877 !important; }
+  :root[data-theme="dark"] #view-help .help-terms > div, :root[data-theme="dark"] #view-help .help-steps > li { background: #1c2721; border-color: #34463b; box-shadow: none; }
+  :root[data-theme="dark"] #view-games .act-card.is-on, :root[data-theme="dark"] #view-play .act-card.is-on { background: #22352a; border-color: #7fb595; }
+  :root[data-theme="dark"] #view-games .act-card.is-on b, :root[data-theme="dark"] #view-play .act-card.is-on b { color: #e6efe3; }
+  :root[data-theme="dark"] #view-games .act-card.is-on span, :root[data-theme="dark"] #view-play .act-card.is-on span { color: #c9d4c7; }
+  :root[data-theme="dark"] #view-games .act-card::after { border-color: #a9d6bb; }
+  :root[data-theme="dark"] #view-play .act-card small { background: #22352a; color: #a9d6bb; }
+  :root[data-theme="dark"] #view-listen .ls-sens .r-chips { background: #1c2721; }
+  :root[data-theme="dark"] #view-games .intro-note, :root[data-theme="dark"] #view-play .intro-note, :root[data-theme="dark"] #view-listen .intro-note { color: #aebdac; }
+}

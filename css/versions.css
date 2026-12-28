@@ -1,0 +1,234 @@
+/* 版面補充樣式：字體、頁首導覽、使用說明、曲目練習桌機版面。（原本兩個版本共用，2026-11-09 合併成一個版本） */
+@font-face { font-family: "WenKaiTC"; src: url("../assets/fonts/wenkai-regular-ui.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "WenKaiTC"; src: url("../assets/fonts/wenkai-bold-ui.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+.top-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+.tabs { flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .top-actions { width: 100%; flex-direction: column; align-items: stretch; gap: 10px; }
+  .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; border-radius: 14px; } /* 5 個分頁：上排 3 個、下排 2 個（各佔 2 格／3 格） */
+  .tabs .tab { grid-column: span 2; }
+  .tabs .tab:nth-child(n+4) { grid-column: span 3; }
+  .tabs .tab { width: 100%; padding: 8px 4px; font-size: 13px; white-space: normal; }
+}
+
+/* ---------- 使用說明（結構；顏色用 practice-ink.css 的 --hp-*） ---------- */
+.help { max-width: 1040px; display: grid; gap: 20px; }
+.help .panel.help-card { margin: 0; padding: 26px 30px 28px; border-radius: 16px; background: var(--hp-card); border: 1px solid var(--hp-line); box-shadow: 0 4px 16px var(--hp-shadow); color: var(--hp-text); line-height: 1.8; font-size: 16px; }
+.help-head { margin: 0 0 20px; padding-bottom: 14px; border-bottom: 2px solid var(--hp-rule); }
+.help .help-head h2 { margin: 0; padding: 0; border: 0; font-size: 25px; line-height: 1.4; letter-spacing: 2px; font-weight: 700; color: var(--hp-title); }
+.help-head p { margin: 4px 0 0; font-size: 15px; color: var(--hp-sub); }
+.help h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: var(--hp-title); letter-spacing: 1px; }
+.help p { margin: 0; }
+.help b { color: var(--hp-title); }
+
+.help-terms { margin: 0; display: grid; gap: 0; }
+.help-terms > div { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 4px 20px; padding: 12px 0; border-top: 1px solid var(--hp-line); }
+.help-terms > div:first-child { border-top: 0; padding-top: 0; }
+.help-terms dt { font-weight: 700; color: var(--hp-term); font-size: 16px; }
+.help-terms dt::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 9px 2px 0; border-radius: 50%; background: var(--hp-dot); vertical-align: middle; }
+.help-terms dd { margin: 0; }
+.help-tip { margin-top: 16px !important; padding: 10px 14px; border-radius: 10px; background: var(--hp-tip); color: var(--hp-tip-text); font-size: 15px; }
+
+.help-steps { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 18px; }
+.help-steps > li { counter-increment: step; position: relative; padding-left: 48px; }
+.help-steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--num); font-weight: 700; font-size: 17px; background: var(--hp-num-bg); color: var(--hp-num); }
+.help-steps p + p, .help-sub + p { margin-top: 6px; }
+.help-sub { margin: 8px 0 0; padding-left: 1.4em; }
+.help-sub li { margin-bottom: 4px; }
+
+.drum-map { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.drum-map-fig { margin: 0; text-align: center; }
+.drum-map-svg { width: 100%; max-width: 420px; height: auto; color: var(--hp-arc); }
+.drum-map-svg .map-cap { font-size: 40px; font-weight: 700; fill: var(--hp-title); letter-spacing: 4px; }
+.drum-map-svg .num { font-family: var(--num); font-size: 56px; font-weight: 700; }
+.drum-map-svg .sol { font-size: 30px; fill: #efe8d6; }
+.drum-map-svg .sol-bg { fill: #1b1d22; fill-opacity: 0.88; stroke: #5b606a; stroke-width: 2; }
+.drum-map-svg .L .badge { stroke: #2f6db5; stroke-width: 8; } .drum-map-svg .L .num, .drum-map-svg .L .hdot { fill: #2f6db5; }
+.drum-map-svg .R .badge { stroke: #c0601a; stroke-width: 8; } .drum-map-svg .R .num, .drum-map-svg .R .hdot { fill: #c0601a; }
+.drum-map-fig figcaption { margin-top: 6px; font-size: 14px; color: var(--hp-sub); }
+.drum-map-info h3 + * { margin-bottom: 22px; }
+/* 順時針順序：固定 4 顆一排（上排都是右手、下排都是左手），每顆一樣大的圓 */
+.drum-order { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 38px); justify-content: start; column-gap: 22px; row-gap: 12px; }
+.drum-order li { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 3px solid; font-family: var(--num); font-weight: 700; font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; }
+.drum-order li:not(:nth-child(4n))::after { content: ""; position: absolute; left: calc(100% + 7px); top: 50%; width: 6px; height: 6px; margin-top: -4px; border-top: 2px solid var(--hp-sub); border-right: 2px solid var(--hp-sub); transform: rotate(45deg); }
+.drum-order .L, .hand-list .L dt { color: #2f6db5; border-color: #2f6db5; }
+.drum-order .R, .hand-list .R dt { color: #c0601a; border-color: #c0601a; }
+.hand-list .R dt { color: #a14f12; } /* 淡綠底上的橘字加深，對比到 4.5 */
+/* 高音 1：數字上方加一點，和鼓面、簡譜的寫法一樣 */
+.help .hi { position: relative; }
+.help .hi::before { content: ""; position: absolute; left: 50%; top: -1px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
+.drum-order li.hi::before { top: 5px; }
+.hand-list { margin: 0; display: grid; gap: 8px; }
+.hand-list > div { display: grid; grid-template-columns: 6.5em 1fr; align-items: center; padding: 10px 14px; border-radius: 10px; background: var(--hp-tip); }
+.hand-list dt { font-weight: 700; }
+.hand-list dd { margin: 0; display: grid; grid-template-columns: repeat(4, 2em); justify-items: center; font-family: var(--num); font-size: 21px; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--hp-title); }
+.drum-map-note { font-size: 14px; color: var(--hp-sub); }
+
+@media (max-width: 760px) {
+  .help .panel.help-card { padding: 20px 18px 22px; }
+  .help .help-head h2 { font-size: 22px; }
+  .drum-map { grid-template-columns: 1fr; gap: 16px; }
+  .drum-map-svg { max-width: 320px; }
+  .help-terms > div { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ---------- 曲目練習（桌機）：一個畫面看完，不用捲動（2026-11-14 參照新版網站）
+   上：一條選曲列　中：左邊大鼓面、右邊簡譜　下：橫跨整排的播放控制列 ---------- */
+@media (min-width: 901px) {
+  main:has(> #view-practice.is-on) { padding-bottom: 14px; }
+  #view-practice.is-on { display: flex; flex-direction: column; height: calc(100dvh - var(--top-h, 90px) - 42px); min-height: 520px; }
+  #view-practice .practice-intro { display: none; }
+
+  #view-practice .song-panel { flex-shrink: 0; display: flex; align-items: center; gap: 18px; padding: 8px 18px; margin: 0 0 12px; border-radius: 14px; }
+  #view-practice .song-choice { display: flex; align-items: center; gap: 12px; flex: 0 1 400px; min-width: 260px; }
+  #view-practice .song-choice .section-label { flex-shrink: 0; margin: 0; white-space: nowrap; }
+  #view-practice .song-choice select { flex: 1 1 auto; min-width: 0; min-height: 42px; padding-top: 4px; padding-bottom: 4px; }
+  #view-practice .song-info { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; padding-left: 18px; }
+  #view-practice .song-info .meta { margin: 0; }
+
+  .stage { flex: 1 1 0; min-height: 0; height: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "drum score" "ctrl ctrl"; gap: 12px 20px; align-items: stretch; }
+  .stage > .drum-col { display: contents; }
+  .stage > .drum-col > .section-head, .stage > .drum-col > .legend { display: none; } /* 左右手顏色看鼓面和簡譜下方說明 */
+  .stage .drum-host { grid-area: drum; min-height: 0; height: 100%; width: 100%; max-width: none; aspect-ratio: auto; margin: 0; }
+  .stage .score-col { grid-area: score; display: flex; flex-direction: column; min-height: 0; }
+  .score-col .status { flex-shrink: 0; }
+  .score-sheet { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  #score { flex: 1 1 0; min-height: 0; max-height: none; }
+
+  /* 播放控制列：一排放完（窗太窄才換第二排） */
+  .stage .drum-col .practice-controls { grid-area: ctrl; margin: 0; padding: 8px 16px; background: #fffdf6f5; border: 1px solid #d6dacb; border-radius: 14px; box-shadow: 0 4px 16px #2b3c2406; }
+  .practice-controls .section-head { display: none; } /* 鍵盤提示改放在簡譜下方說明 */
+  .practice-controls .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .practice-controls .btns { display: flex; gap: 8px; }
+  .practice-controls .btn, .practice-controls #btn-home { min-height: 44px; padding: 6px 13px; grid-column: auto; }
+  .practice-controls .speed { display: flex; align-items: center; gap: 8px; }
+  .practice-controls .speed input[type="range"] { width: clamp(80px, 7vw, 150px); }
+  .practice-controls .presets { grid-column: auto; justify-self: auto; }
+  .practice-controls .toggles { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; padding-top: 0; border-top: 0; }
+  .practice-controls .toggles label { min-height: 38px; padding: 4px 8px 4px 6px; gap: 5px; font-size: 14px; }
+  .score-footnote .kb-hint { display: inline; }
+}
+.score-footnote .kb-hint { display: none; }
+@media (max-width: 900px) {
+  .drum-col .practice-controls { margin-top: 16px; } /* 鼓棒尾端和控制列留空隙 */
+}
+
+/* 桌機但螢幕不高（筆電、1280×720 投影）：頁首變薄，把高度讓給鼓面和題目 */
+@media (min-width: 901px) and (max-height: 860px) {
+  .top { padding-top: 8px; padding-bottom: 8px; }
+  .brand p { display: none; }
+  .seal { padding: 3px 5px; font-size: 13px; }
+}
+/* 課堂活動、遊戲挑戰的卡片在桌機固定一排（不換到第二排） */
+@media (min-width: 901px) {
+  #view-play > .act-pick, #grp-pos > .act-pick { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+}
+
+/* ---------- 頁首標題下方：今天練了幾分鐘＋最近 7 天（2026-11-14，照新版網站；取代原本的副標題） ---------- */
+.daily { display: flex; align-items: center; gap: 10px; margin-top: 1px; color: #efe8d6; font-size: 13px; line-height: 1.4; letter-spacing: 1px; white-space: nowrap; cursor: default; }
+.daily b { font-family: var(--num); font-size: 17px; color: #fffdf6; padding: 0 2px; }
+.daily.done b { color: #e8c877; }
+.daily .week { display: flex; gap: 4px; }
+.daily .week i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #efe8d6b3; box-sizing: border-box; }
+.daily .week i.some { background: linear-gradient(to top, #efe8d6 50%, transparent 50%); }
+.daily .week i.full { background: #e8c877; border-color: #e8c877; }
+@media (max-width: 600px) {
+  .daily { gap: 8px; font-size: 12px; letter-spacing: 0; }
+  .daily b { font-size: 16px; }
+}
+
+/* ---------- 「設定」彈出面板：桌機照舊攤開在控制列，手機才收起來 ---------- */
+#btn-more, .more-head { display: none; }
+.more-sheet { display: contents; }
+
+/* ---------- 手機、平板直立：曲目練習一個畫面＝上面鼓面、中間簡譜、下面播放列（2026-11-16） ---------- */
+@media (max-width: 900px) {
+  main:has(> #view-practice.is-on) { padding-top: 8px; padding-bottom: 8px; }
+  #view-practice.is-on { display: flex; flex-direction: column; height: calc(100dvh - var(--top-h, 120px) - 16px); min-height: 500px; }
+  #view-practice .practice-intro { display: none; }
+
+  /* 選曲：一條 */
+  #view-practice .song-panel { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 0 0 8px; border-radius: 12px; }
+  #view-practice .song-choice { flex: 1 1 auto; min-width: 0; display: block; }
+  #view-practice .song-choice .section-label { display: none; }
+  #view-practice .song-choice select { width: 100%; min-height: 40px; padding-top: 2px; padding-bottom: 2px; font-size: 17px; }
+  #view-practice .song-info { flex: none; display: flex; align-items: center; gap: 6px; }
+  #view-practice .song-info .meta > :not(.tag) { display: none; } /* 只留「第N堂」 */
+  #view-practice .song-info .meta { margin: 0; }
+
+  /* 鼓面、簡譜、播放列 */
+  .stage { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 58fr) minmax(0, 42fr) auto; grid-template-areas: "drum" "score" "ctrl"; gap: 8px; align-items: stretch; }
+  .stage > .drum-col { display: contents; }
+  .stage > .drum-col > .section-head, .stage > .drum-col > .legend { display: none; }
+  .stage .drum-host { grid-area: drum; min-height: 0; height: 100%; width: 100%; max-width: none; aspect-ratio: auto; margin: 0; }
+  /* 鼓色：平常只有左上角一顆小按鈕（目前的顏色），點了才往下展開 7 個顏色 */
+  .stage .drum-colors { grid-area: drum; align-self: start; justify-self: start; z-index: 3; display: block; margin: 0; }
+  .stage .drum-colors .dc-cap { display: none; }
+  .stage .drum-colors .dc-toggle { display: inline-flex; }
+  .stage .drum-colors .dc-list { display: none; }
+  .stage .drum-colors.open .dc-list { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; padding: 6px 4px; border-radius: 20px; background: #fffdf6f2; border: 1px solid #d6dacb; box-shadow: 0 6px 18px #1a2a2033; width: max-content; }
+  .stage .drum-colors .dc-list button { width: 32px; height: 32px; }
+  .stage .drum-colors .dc-list button i { width: 22px; height: 22px; }
+  .stage .score-col { grid-area: score; display: flex; flex-direction: column; min-height: 0; gap: 6px; }
+  .stage #status { order: 0; flex-shrink: 0; min-height: 0; margin: 0; padding: 3px 10px; font-size: 13px; line-height: 1.5; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* 一行就好，省高度給鼓面 */
+  .stage .score-sheet { order: 1; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 8px 8px 4px; border-radius: 12px; }
+  .stage .score-sheet .section-head, .stage .score-footnote { display: none; }
+  .stage #score { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; }
+
+  /* 播放列：播放／跟著敲／回到開頭／設定，一排 */
+  .stage .drum-col .practice-controls { grid-area: ctrl; position: relative; margin: 0; padding: 5px; border: 1px solid #d6dacb; border-radius: 12px; background: #fffdf6f5; box-shadow: 0 -2px 12px #2b3c2410; }
+  .practice-controls .section-head { display: none; }
+  .practice-controls .controls { display: block; }
+  .practice-controls .btns { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr auto; gap: 6px; }
+  .practice-controls .btn, .practice-controls #btn-home { min-height: 38px; padding: 2px 6px; font-size: 14px; grid-column: auto; white-space: nowrap; border-radius: 8px; }
+  .practice-controls .btn .ic { width: 15px; height: 15px; }
+  .practice-controls .btn .ic { margin-right: 4px; }
+  #btn-more { display: inline-flex; align-items: center; justify-content: center; padding: 4px 12px; }
+  #btn-more[aria-expanded="true"] { background: #e8f0e1; border-color: #39684f; }
+
+  /* 設定面板：點「設定」才從播放列上面彈出來 */
+  .more-sheet { display: none; position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 20; padding: 12px 14px 14px; border-radius: 14px; background: #fffdf6; border: 1px solid #d6dacb; box-shadow: 0 -8px 28px #1a2a2033; }
+  .practice-controls.more-open .more-sheet { display: grid; gap: 12px; }
+  .more-head { display: flex; justify-content: space-between; align-items: center; }
+  .more-head b { font-size: 16px; color: #2b4a37; }
+  .more-close { min-height: 36px; padding: 2px 14px; border: 1px solid #a9bba5; border-radius: 8px; background: #39684f; color: #fffdf6; font: inherit; font-size: 15px; cursor: pointer; }
+  .practice-controls .speed { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+  .practice-controls .presets { grid-column: 1 / -1; justify-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .practice-controls .toggles { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid #e5e5d9; }
+  .practice-controls .toggles label { min-height: 40px; padding: 4px 10px 4px 8px; font-size: 14px; }
+}
+
+/* 手機、平板：頁首縮成兩排（標題＋深淺色開關／分頁一排可左右滑） */
+@media (max-width: 900px) {
+  .top { padding: 8px 12px 8px; gap: 8px; }
+  .top-actions { display: contents; }
+  .brand { flex: 1 1 auto; min-width: 0; }
+  .seal { font-size: 12px; padding: 3px 4px; }
+  .brand h1 { font-size: 17px; }
+  .look-switch { order: 1; align-self: center; }
+  .tabs { order: 2; width: 100%; }
+  .look-switch .ls-l, .look-switch .ls-r { display: none; }
+}
+@media (max-width: 600px) {
+  .tabs { order: 2; width: 100%; display: flex !important; flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 4px; border-radius: 12px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs .tab, .tabs .tab:nth-child(n+4) { flex: 1 0 auto; width: auto; grid-column: auto; padding: 7px 10px; font-size: 14px; white-space: nowrap; }
+}
+
+/* 2026-12-04 多了「戰士對戰」分頁：筆電寬度（901～1150）分頁按鈕縮一點，頁首維持一排 */
+@media (min-width: 901px) and (max-width: 1150px) {
+  .tabs .tab { padding-left: 9px; padding-right: 9px; font-size: 15px; }
+  .top { padding-left: 18px; padding-right: 18px; }
+  .brand h1 { font-size: 20px; letter-spacing: 1px; }
+}
+@media (min-width: 1151px) and (max-width: 1300px) {
+  .look-switch .ls-l, .look-switch .ls-r { display: none; }
+  .tabs .tab { padding-left: 12px; padding-right: 12px; }
+}
+@media (min-width: 901px) and (max-width: 1010px) {
+  .tabs .tab { padding-left: 6px; padding-right: 6px; font-size: 14px; }
+  .brand h1 { font-size: 18px; letter-spacing: 0; }
+  .top { gap: 10px; }
+}

@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空靈鼓互動練習室</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/practice-ink.css">
+<link rel="stylesheet" href="css/versions.css">
+<link rel="stylesheet" href="css/activities.css">
+<link rel="stylesheet" href="css/theme-dark.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/tour.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/rhythm-game.css"><!-- 空靈達人（2026-12-05） -->
+<script>/* 先套用上次選的深淺色和鼓面顏色，避免打開時閃一下（選單在 js/look.js） */
+try { const l = JSON.parse(localStorage.getItem("kongling-look") || "{}"); document.documentElement.dataset.theme = l.theme === "dark" ? "dark" : "light"; if (l.drum && l.drum !== "ink") document.documentElement.dataset.drum = l.drum; } catch (e) {}</script>
+<link rel="stylesheet" href="css/embed.css"><!-- 和島嶼版合併（2026-12-10） -->
+<script>/* 島嶼版的全螢幕面板用 ?embed=1 打開：先藏頁首 */ if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add("embed");</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <a href="#" class="seal home-link" aria-hidden="true" tabindex="-1">空靈</a>
+    <div>
+      <h1><a href="#" class="home-link" title="回到曲目練習">空靈鼓互動練習室</a></h1>
+      <div class="daily" id="daily" title="每天回家練習 10 分鐘。有敲鼓或播放示範才計時。">
+        <span>今天練了 <b id="daily-min">0</b> 分鐘</span>
+        <span class="week" id="daily-week" aria-label="最近 7 天"></span>
+      </div>
+    </div>
+  </div>
+  <!-- 綜合對戰（2026-12-04）、空靈達人（2026-12-05 移到這裡）：不放在分頁那一排，獨立放在標題和分頁中間的醒目按鈕 -->
+  <div class="hero-btns">
+    <button type="button" class="tab battle-btn" data-view="battle" title="兩人同時答題，答對就出招"><svg class="bb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5 15 9M19.5 19.5 9 9"/><circle cx="16.6" cy="7.4" r="2.6"/><circle cx="7.4" cy="7.4" r="2.6"/><path d="M3 21l2.2-.6M21 21l-2.2-.6"/></svg><span>綜合對戰</span></button>
+    <button type="button" class="tab battle-btn daren-btn" data-view="dlevels" title="節奏闖關：音符跑過來時敲，看準不準"><svg class="bb-ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="rg-ring" cx="12" cy="12" r="9"/><circle class="rg-ring" cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="2"/></svg><span>空靈達人</span></button>
+  </div>
+  <div class="top-actions">
+  <nav class="tabs" aria-label="主要導覽">
+    <button class="tab is-on" data-view="practice" aria-current="page">曲目練習</button>
+    <button class="tab" data-view="games">課堂活動</button>
+    <button class="tab" data-view="play">遊戲挑戰</button>
+    <button class="tab" data-view="listen">鼓靈感應</button>
+    <button class="tab" data-view="convert">五線譜轉簡譜</button>
+    <button class="tab" data-view="help">使用說明</button>
+  </nav>
+  <a class="island-link" href="island/" title="用 3D 島嶼世界的方式使用練習室"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17c2.5-2 4.5-2 7 0s4.5 2 7 0 3-1.5 4-1"/><path d="M7 13l4-7 4 5 2-2 3 4"/></svg>進入島嶼世界</a>
+  <button type="button" class="look-switch" id="theme-switch" role="switch" aria-checked="false" aria-label="深色畫面" title="切換淺色／深色畫面"><span class="ls-l">淺色</span><span class="ls-track"><span class="ls-knob"><canvas width="44" height="44" aria-hidden="true"></canvas></span></span><span class="ls-r">深色</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- ========== 曲目練習 ========== -->
+  <section id="view-practice" class="view is-on">
+    <div class="practice-intro">
+      <div><h2>慢慢敲，讓旋律成形。</h2>
+      <p class="intro-note">先聽示範，再跟著敲。從熟悉的一首開始練習。</p></div>
+    </div>
+    <div class="song-panel">
+      <div class="song-choice">
+        <label for="song-select" class="section-label"><span>01</span> 選一首曲目</label>
+        <select id="song-select"></select>
+      </div>
+      <div class="song-info"><div id="song-meta" class="meta"></div>
+        <div class="song-actions">
+          <button id="btn-del" class="btn ghost small" hidden>刪除這首</button>
+          <button id="btn-edit" class="btn ghost small" hidden>編輯簡譜</button>
+        </div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="drum-col">
+        <div class="section-head"><h3>鼓面練習</h3><span>點音位，自由敲奏</span></div>
+        <div class="drum-colors" role="group" aria-label="鼓面顏色"><span class="dc-cap">鼓色</span></div>
+        <div id="drum" class="drum-host"></div>
+        <div class="panel practice-controls">
+          <div class="section-head"><h3 class="section-label"><span>02</span> 開始練習</h3><span class="space-hint">鍵盤：空白鍵播放／暫停，1～8 敲鼓</span></div>
+          <div class="controls">
+            <div class="btns">
+              <button id="btn-play" class="btn primary"><span class="ic">▶</span>播放</button>
+              <button id="btn-follow" class="btn"><span class="ic" aria-hidden="true">♪</span>跟著敲</button>
+              <button id="btn-home" class="btn ghost"><span class="ic">⟲</span>回到開頭</button>
+              <button id="btn-more" class="btn ghost" type="button" aria-expanded="false" aria-controls="more-sheet">設定</button>
+              <button id="btn-daren" class="btn" type="button" title="用這首曲子玩節奏遊戲：音符跑過來時敲，看準不準"><span class="ic" aria-hidden="true">◎</span>空靈達人</button>
+            </div>
+            <div class="more-sheet" id="more-sheet"><div class="more-head"><b>速度和顯示</b><button type="button" class="more-close" aria-label="關閉設定">完成</button></div>
+            <div class="speed">
+              <label for="bpm">速度</label>
+              <input id="bpm" type="range" min="30" max="160" step="2" value="80">
+              <output id="bpm-out">80</output>
+              <div class="presets">
+                <button data-mul="0.6" class="chip" aria-pressed="false">慢速</button>
+                <button data-mul="0.8" class="chip" aria-pressed="false">中速</button>
+                <button data-mul="1" class="chip" aria-pressed="true">原速</button>
+              </div>
+            </div>
+            <div class="toggles">
+              <label><input type="checkbox" id="opt-nums" checked> 鼓面數字</label>
+              <label><input type="checkbox" id="opt-solfa" checked> 唱名</label>
+              <label><input type="checkbox" id="opt-hands" checked> 左右手顏色</label>
+              <label><input type="checkbox" id="opt-sticks" checked> 鼓棒</label>
+              <label><input type="checkbox" id="opt-count" checked> 預備拍</label>
+              <label><input type="checkbox" id="opt-loop"> 重複播放</label>
+              <label title="取消就改用電腦合成的鼓聲，可以拿來對音準"><input type="checkbox" class="real-toggle" checked> 真實鼓聲</label>
+              <button type="button" class="mic-toggle mic-btn" aria-pressed="false" title="鼓靈感應：打開後敲空靈鼓，網站聽到會亮起那一片（要允許使用麥克風）" aria-label="鼓靈感應（用麥克風聽空靈鼓）"><svg class="mic-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-state"></span></button>
+            </div>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="sw L"></i>左手：1 3 5 7</span>
+          <span><i class="sw R"></i>右手：2 4 6 高音1</span>
+          <span class="kb">鍵盤 <kbd>1</kbd> ～ <kbd>7</kbd>　<kbd>8</kbd> = 高音 1</span>
+        </div>
+      </div>
+
+      <div class="score-col">
+        <div id="status" class="status" role="status" aria-live="polite">準備好了嗎？按「播放」聽示範，或按「跟著敲」開始練習。</div>
+        <div class="score-sheet">
+          <div class="section-head"><h3>曲目簡譜</h3><span>點音符，從那裡開始</span></div>
+          <div id="score" class="score jp" role="region" aria-label="曲目簡譜，可捲動" tabindex="0"></div>
+          <p class="score-footnote">藍色左手・橘色右手　／　黃色框是目前練習的音<span class="kb-hint">　／　鍵盤：空白鍵播放／暫停，1～8 敲鼓</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 課堂活動（8 堂教案的課堂活動：音位與左右手、節奏、五線譜、簡譜翻唱名） ========== -->
+  <section id="view-games" class="view">
+    <div class="practice-intro">
+      <div><h2>邊玩邊記，課堂活動一起來。</h2>
+      <p class="intro-note">教案裡的課堂活動做成小遊戲和投影工具。可以投影帶全班一起答，也可以讓學生自己玩。</p></div>
+      <div class="act-tools">
+        <button class="act-team-btn team-toggle" aria-expanded="false" aria-controls="team-board">分組計分</button>
+        <label class="act-sfx"><input type="checkbox" id="act-sfx" class="sfx-toggle" checked> 答對答錯音效</label>
+        <label class="act-sfx" title="取消就改用電腦合成的鼓聲，可以拿來對音準"><input type="checkbox" class="real-toggle" checked> 真實鼓聲</label>
+        <button type="button" class="mic-toggle mic-btn" aria-pressed="false" title="鼓靈感應：打開後敲空靈鼓，網站聽到會亮起那一片（要允許使用麥克風）" aria-label="鼓靈感應（用麥克風聽空靈鼓）"><svg class="mic-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-state"></span></button>
+      </div>
+    </div>
+
+    <div class="act-groups" role="tablist" aria-label="活動類別">
+      <button class="act-group-btn is-on" role="tab" aria-selected="true" data-group="pos"><svg class="ag-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="3" fill="currentColor"/><circle cx="16" cy="7.5" r="2.4" fill="currentColor"/><circle cx="24.5" cy="16" r="2.4" fill="currentColor"/><circle cx="16" cy="24.5" r="2.4" fill="currentColor"/><circle cx="7.5" cy="16" r="2.4" fill="currentColor"/></svg><span class="ag-txt"><b>音位・左右手</b><small>第1、2堂</small></span></button>
+      <button class="act-group-btn" role="tab" aria-selected="false" data-group="rhythm"><svg class="ag-ic" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="11" cy="24" rx="5.5" ry="4" transform="rotate(-20 11 24)" fill="currentColor"/><path d="M15.6 23V5l9 4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="ag-txt"><b>節奏教室</b><small>第3～6堂</small></span></button>
+      <button class="act-group-btn" role="tab" aria-selected="false" data-group="staff"><svg class="ag-ic" viewBox="0 0 32 32" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8"><line x1="3" y1="8" x2="29" y2="8"/><line x1="3" y1="12" x2="29" y2="12"/><line x1="3" y1="16" x2="29" y2="16"/><line x1="3" y1="20" x2="29" y2="20"/><line x1="3" y1="24" x2="29" y2="24"/></g><ellipse cx="19" cy="18" rx="4.2" ry="3" transform="rotate(-20 19 18)" fill="currentColor"/></svg><span class="ag-txt"><b>五線譜</b><small>第7、8堂</small></span></button>
+      <button class="act-group-btn" role="tab" aria-selected="false" data-group="read"><svg class="ag-ic" viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="20" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor" font-family="serif">123</text><line x1="5" y1="25" x2="27" y2="25" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="ag-txt"><b>簡譜翻唱名</b><small>每一堂</small></span></button>
+    </div>
+
+    <!-- 音位・左右手（第1、2堂） -->
+    <div class="act-group is-on" id="grp-pos" role="tabpanel">
+    <div class="act-pick" role="group" aria-label="選一個活動">
+      <button class="act-card is-on" data-game="num" aria-pressed="true"><b>看數字找音位</b><span>畫面出數字，點鼓面上的位置</span><small>第1堂・p40、p58</small></button>
+      <button class="act-card" data-game="sol" aria-pressed="false"><b>看唱名找音位</b><span>畫面出 Do、Re、Mi，找出是哪個數字</span><small>第1堂・p57</small></button>
+      <button class="act-card" data-game="ear" aria-pressed="false"><b>聽聲音找音位</b><span>聽一個音，猜是鼓上哪一片</span><small>第1堂・p38-39</small></button>
+      <button class="act-card" data-game="run" aria-pressed="false"><b>音階來回計時</b><span>Do 敲到高音 Do 再敲回來，看誰最快</span><small>第1堂 p58・第2堂 p51-53</small></button>
+      <button class="act-card" data-game="hand" aria-pressed="false"><b>左右手快問快答</b><span>這個音用哪一隻手敲？</span><small>第2堂・p52</small></button>
+    </div>
+    <div class="act-stage">
+      <div class="drum-col act-drum-col">
+        <div id="act-drum" class="drum-host"></div>
+      </div>
+      <div class="act-side">
+        <div class="act-board">
+          <div class="act-head"><h3 id="act-name">看數字找音位</h3><span id="act-step"></span></div>
+          <div id="act-q" class="act-q" aria-live="polite"></div>
+          <div id="act-fb" class="act-fb" role="status"></div>
+          <div class="act-hands" hidden>
+            <button class="btn act-hand L" data-hand="L"><kbd>←</kbd>左手</button>
+            <button class="btn act-hand R" data-hand="R">右手<kbd>→</kbd></button>
+          </div>
+          <div class="act-btns">
+            <button id="act-start" class="btn primary">開始</button>
+            <button id="act-replay" class="btn" hidden>再聽一次</button>
+          </div>
+        </div>
+        <div class="act-opts">
+          <label><input type="checkbox" id="act-hide"> 鼓面不顯示數字（背音位挑戰）</label>
+          <label id="act-hint-opt"><input type="checkbox" id="act-hint" checked> 敲錯時提示正確位置</label>
+          <label id="act-spin-opt" hidden><input type="checkbox" id="act-spin" checked> 每題轉動鼓面（不能只看左右邊）</label>
+        </div>
+        <p id="act-best" class="act-best"></p>
+      </div>
+    </div>
+    </div>
+
+    <!-- 節奏教室（第3～6堂） -->
+    <div class="act-group" id="grp-rhythm" role="tabpanel" hidden>
+      <div class="act-pick act-pick-3" role="group" aria-label="選一個節奏活動">
+        <button class="act-card is-on" data-rtool="family" aria-pressed="true"><b>音符大家族</b><span>認識音符、休止符和附點，點一張卡聽聽看多長</span><small>第3堂 p39-49・第4堂 p10-15・第5堂 p46-49</small></button>
+        <button class="act-card" data-rtool="tap" aria-pressed="false"><b>音符敲敲看</b><span>跟著數 1～8，全班一起敲，速度由慢到快</span><small>第6堂 p44-52・第7、8堂熱身</small></button>
+        <button class="act-card" data-rtool="quiz" aria-pressed="false"><b>算算看</b><span>教案的節奏題：敲完要幾秒？加起來是什麼音符？</span><small>第3、4、5堂 活動1</small></button>
+      </div>
+
+      <div class="r-panel" data-rtool="family">
+        <div class="r-board">
+          <div class="act-head"><h3>音符大家族</h3><span id="f-head-note">點一張卡，聽它有多長（1 拍 = 1 秒）</span></div>
+          <div class="r-tap-ctl f-speed-ctl">
+            <div class="r-speed">
+              <label for="f-spb">每拍幾秒</label>
+              <input id="f-spb" type="range" min="0.5" max="2" step="0.25" value="1">
+              <output id="f-spb-out">每拍 1 秒</output>
+            </div>
+            <div class="r-chips small" role="group" aria-label="每拍幾秒">
+              <button class="chip f-sp" data-spb="2">每拍 2 秒</button>
+              <button class="chip f-sp" data-spb="1.5">每拍 1.5 秒</button>
+              <button class="chip f-sp" data-spb="1" aria-pressed="true">每拍 1 秒</button>
+              <button class="chip f-sp" data-spb="0.5">每拍 0.5 秒</button>
+            </div>
+          </div>
+          <div id="r-family" class="r-family"></div>
+          <div id="r-family-status" class="act-fb" role="status"></div>
+        </div>
+      </div>
+
+      <div class="r-panel" data-rtool="tap" hidden>
+        <div class="r-board">
+          <div class="act-head"><h3>音符敲敲看</h3><span id="r-tap-step"></span></div>
+          <div class="r-chips" role="group" aria-label="選音符">
+            <button class="chip r-type" data-type="w" aria-pressed="false">全音符</button>
+            <button class="chip r-type" data-type="h" aria-pressed="false">二分音符</button>
+            <button class="chip r-type" data-type="q" aria-pressed="true">四分音符</button>
+            <button class="chip r-type" data-type="e" aria-pressed="false">八分音符</button>
+            <button class="chip r-type" data-type="s" aria-pressed="false">十六分音符</button>
+            <button class="chip r-type" data-type="mix" aria-pressed="false">綜合練習</button>
+            <button class="chip r-type" data-type="rand" aria-pressed="false">隨機組合</button>
+          </div>
+          <div id="r-tap-board" class="r-tap-board"></div>
+          <div id="r-tap-status" class="act-fb" role="status"></div>
+          <div class="r-tap-ctl">
+            <button id="r-tap-play" class="btn primary">開始</button>
+            <button id="r-tap-new" class="btn" hidden>換一組</button>
+            <div class="r-speed">
+              <label for="r-bpm">速度</label>
+              <input id="r-bpm" type="range" min="40" max="120" step="5" value="60">
+              <output id="r-bpm-out">每拍 1.0 秒</output>
+            </div>
+            <div class="r-chips small" role="group" aria-label="速度">
+              <button class="chip r-sp" data-bpm="45">慢</button>
+              <button class="chip r-sp" data-bpm="60" aria-pressed="true">1 秒 1 拍</button>
+              <button class="chip r-sp" data-bpm="80">快</button>
+              <button class="chip r-sp" data-bpm="100">更快</button>
+            </div>
+            <label class="r-rep">重複 <select id="r-rep"><option value="1">1 遍</option><option value="3" selected>3 遍</option><option value="5">5 遍</option></select></label>
+            <label class="r-rep"><input type="checkbox" id="r-count" checked> 先數 4 下預備拍</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="r-panel" data-rtool="quiz" hidden>
+        <div class="r-board">
+          <div class="act-head"><h3>算算看</h3>
+            <div class="r-chips small" role="group" aria-label="選堂次">
+              <button class="chip r-les" data-les="3" aria-pressed="true">第3堂</button>
+              <button class="chip r-les" data-les="4" aria-pressed="false">第4堂</button>
+              <button class="chip r-les" data-les="5" aria-pressed="false">第5堂</button>
+            </div>
+          </div>
+          <div class="r-qnav">
+            <button id="r-prev" class="btn ghost small" aria-label="上一題">‹ 上一題</button>
+            <b id="r-qname"></b>
+            <button id="r-next" class="btn ghost small" aria-label="下一題">下一題 ›</button>
+          </div>
+          <div id="r-formula" class="r-formula"></div>
+          <p id="r-qtext" class="r-qtext"></p>
+          <div id="r-choices" class="r-choices"></div>
+          <div id="r-answer" class="act-fb" role="status"></div>
+          <div class="act-btns">
+            <button id="r-reveal" class="btn primary">公布答案</button>
+            <button id="r-listen" class="btn">聽聽看</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 五線譜（第7、8堂） -->
+    <div class="act-group" id="grp-staff" role="tabpanel" hidden>
+      <div class="act-pick act-pick-3" role="group" aria-label="選一個五線譜活動">
+        <button class="act-card is-on" data-sgame="name" aria-pressed="true"><b>看位置說唱名</b><span>五線譜上出一個音，說出它是 Do、Re 還是 Mi</span><small>第7堂 p33-39</small></button>
+        <button class="act-card" data-sgame="place" aria-pressed="false"><b>音符放哪裡</b><span>出一個唱名，點五線譜上的線或間</span><small>第7堂 活動1-1、1-2（p45-46）</small></button>
+        <button class="act-card" data-sgame="sign" aria-pressed="false"><b>符號大考驗</b><span>譜號、小節線、終止線、反覆記號、連音線、拍號</span><small>第7堂 p26-32・第8堂 p25-59</small></button>
+      </div>
+      <div class="r-board s-board">
+        <div class="act-head"><h3 id="s-name">看位置說唱名</h3><span id="s-step"></span></div>
+        <div id="s-q" class="s-q"></div>
+        <div id="s-staff" class="s-staff"></div>
+        <div id="s-choices" class="r-choices"></div>
+        <div id="s-fb" class="act-fb" role="status"></div>
+        <div class="act-btns"><button id="s-next" class="btn primary" hidden>下一題</button><button id="s-start" class="btn primary">開始</button></div>
+        <p id="s-best" class="act-best"></p>
+      </div>
+    </div>
+
+    <!-- 簡譜翻唱名（每一堂） -->
+    <div class="act-group" id="grp-read" role="tabpanel" hidden>
+      <div class="d-panel" data-dtool="read">
+      <div class="r-board">
+        <div class="act-head"><h3>簡譜翻唱名</h3><span>每堂「簡譜練習」：先看簡譜念唱名，再公布答案、公布歌詞</span></div>
+        <div class="rd-ctl">
+          <label class="rd-song">曲目 <select id="rd-song"></select></label>
+          <div class="r-chips small" role="group" aria-label="字的大小">
+            <button class="chip rd-size" data-size="m" aria-pressed="false">中</button>
+            <button class="chip rd-size" data-size="l" aria-pressed="true">大</button>
+            <button class="chip rd-size" data-size="xl" aria-pressed="false">特大</button>
+          </div>
+        </div>
+        <div class="act-btns rd-btns">
+          <button id="rd-sol" class="btn primary" aria-pressed="false">公布唱名</button>
+          <button id="rd-ly" class="btn" aria-pressed="false">公布歌詞</button>
+          <button id="rd-hands" class="btn ghost" aria-pressed="false">左右手顏色</button>
+        </div>
+        <p class="rd-tip">點一個數字：聽它的聲音，也只翻開這個音的唱名。</p>
+        <div id="rd-score" class="score jp rd-score size-l hide-sol hide-ly"></div>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 遊戲挑戰（2026-11-10 遊戲化；不是教案裡的活動，跟「課堂活動」分開） ========== -->
+  <section id="view-play" class="view">
+    <div class="practice-intro">
+      <div><h2>遊戲挑戰，越玩越厲害。</h2>
+      <p class="intro-note">用學過的音位、節奏和曲子來挑戰（不是教案裡的課堂活動）。可以分組比賽，也可以自己破紀錄。</p></div>
+      <div class="act-tools">
+        <button class="act-team-btn team-toggle" aria-expanded="false" aria-controls="team-board">分組計分</button>
+        <label class="act-sfx"><input type="checkbox" id="play-sfx" class="sfx-toggle" checked> 答對答錯音效</label>
+        <label class="act-sfx" title="取消就改用電腦合成的鼓聲，可以拿來對音準"><input type="checkbox" class="real-toggle" checked> 真實鼓聲</label>
+        <button type="button" class="mic-toggle mic-btn" aria-pressed="false" title="鼓靈感應：打開後敲空靈鼓，網站聽到會亮起那一片（要允許使用麥克風）" aria-label="鼓靈感應（用麥克風聽空靈鼓）"><svg class="mic-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="mic-state"></span></button>
+      </div>
+    </div>
+    <div class="act-pick" role="group" aria-label="選一個遊戲">
+      <button class="act-card is-on" data-ptool="simon" aria-pressed="true"><b>音位記憶接龍</b><span>記住網站敲的順序再敲回來，一回合多一個音</span><small>練音位・學完第1堂就能玩</small></button>
+      <button class="act-card" data-ptool="pitch" aria-pressed="false"><b>聽音猜鐵片</b><span>聽兩個音，猜哪一片鐵片比較大（或哪個音比較高）</span><small>練聽力・學完第1堂就能玩</small></button>
+      <button class="act-card" data-ptool="echo" aria-pressed="false"><b>節奏回音</b><span>網站先敲一段節奏，換你照樣敲回來，看準不準</span><small>練節奏・學完第3堂就能玩</small></button>
+      <button class="act-card" data-ptool="guess" aria-pressed="false"><b>猜猜是哪首歌</b><span>聽前幾個音猜歌名，聽越少就猜到分數越高</span><small>複習曲目・學完第2堂就能玩</small></button>
+      <button class="act-card" data-ptool="relay" aria-pressed="false"><b>全班接力</b><span>一首曲子每人輪流敲一個音，畫面告訴你輪到誰</span><small>全班合作・每堂都能玩</small></button>
+    </div>
+
+    <div class="p-panel" data-ptool="simon">
+      <div class="act-stage">
+        <div class="drum-col act-drum-col">
+          <div id="play-drum" class="drum-host"></div>
+        </div>
+        <div class="act-side">
+          <div class="act-board">
+            <div class="act-head"><h3>音位記憶接龍</h3><span id="sm-step"></span></div>
+            <div id="sm-q" class="act-q" aria-live="polite"></div>
+            <div id="sm-fb" class="act-fb" role="status"></div>
+            <div class="act-btns"><button id="sm-start" class="btn primary">開始</button></div>
+          </div>
+          <div class="act-opts">
+            <label><input type="checkbox" id="sm-hide"> 鼓面不顯示數字（背音位挑戰）</label>
+          </div>
+          <p id="sm-best" class="act-best"></p>
+        </div>
+      </div>
+    </div>
+
+      <!-- 聽音猜鐵片（2026-11-10）：鐵片越大，聲音越低 -->
+      <div class="p-panel" data-ptool="pitch" hidden>
+        <div class="r-board">
+          <div class="act-head"><h3>聽音猜鐵片</h3><span id="pt-step"></span></div>
+          <div class="r-chips small" role="group" aria-label="問什麼">
+            <button class="chip pt-type" data-type="size" aria-pressed="true">哪片鐵片比較大</button>
+            <button class="chip pt-type" data-type="high" aria-pressed="false">哪個音比較高</button>
+            <button class="chip pt-type" data-type="mix" aria-pressed="false">兩種混合</button>
+          </div>
+          <div class="r-chips small" role="group" aria-label="難度">
+            <button class="chip pt-lv" data-lv="1" aria-pressed="true">簡單：差很多</button>
+            <button class="chip pt-lv" data-lv="2" aria-pressed="false">普通</button>
+            <button class="chip pt-lv" data-lv="3" aria-pressed="false">挑戰：很接近</button>
+          </div>
+          <div id="pt-q" class="s-q"></div>
+          <div id="pt-pair" class="pt-pair"></div>
+          <div id="pt-choices" class="r-choices"></div>
+          <div id="pt-fb" class="act-fb" role="status"></div>
+          <div class="act-btns">
+            <button id="pt-replay" class="btn" hidden>再聽一次</button>
+            <button id="pt-next" class="btn primary" hidden>下一題</button>
+            <button id="pt-start" class="btn primary">開始</button>
+          </div>
+          <p id="pt-best" class="act-best"></p>
+        </div>
+      </div>
+
+      <!-- 全班接力（2026-11-10）：一首曲子每人輪流敲一個音 -->
+      <div class="p-panel" data-ptool="relay" hidden>
+        <div class="r-board">
+          <div class="act-head"><h3>全班接力</h3><span id="rl-step"></span></div>
+          <div class="rd-ctl">
+            <label class="rd-song">曲目 <select id="rl-song"></select></label>
+            <label class="rd-song">人數 <input id="rl-n" type="number" min="2" max="40" value="10" inputmode="numeric"></label>
+          </div>
+          <div class="r-chips small" role="group" aria-label="怎麼走">
+            <button class="chip rl-mode" data-mode="auto" aria-pressed="true">跟著節拍自動走</button>
+            <button class="chip rl-mode" data-mode="step" aria-pressed="false">老師按「下一個」</button>
+          </div>
+          <div class="r-chips small" role="group" aria-label="怎麼標示每個人">
+            <button class="chip rl-lbl" data-lbl="abc" aria-pressed="true">字母 A、B、C</button>
+            <button class="chip rl-lbl" data-lbl="seat" aria-pressed="false">座號 1、2、3</button>
+          </div>
+          <div id="rl-now" class="rl-now"></div>
+          <div id="rl-fb" class="act-fb" role="status"></div>
+          <div class="act-btns">
+            <button id="rl-next" class="btn primary" hidden>下一個</button>
+            <button id="rl-start" class="btn primary">開始</button>
+          </div>
+          <div class="r-tap-ctl">
+            <div class="r-chips small" role="group" aria-label="速度">
+              <button class="chip rl-sp" data-mul="0.5" aria-pressed="false">很慢</button>
+              <button class="chip rl-sp" data-mul="0.75" aria-pressed="true">慢</button>
+              <button class="chip rl-sp" data-mul="1" aria-pressed="false">原速</button>
+            </div>
+            <label class="r-rep"><input type="checkbox" id="rl-count" checked> 先數 4 下預備拍</label>
+            <label class="r-rep"><input type="checkbox" id="rl-guide"> 網站也一起敲（示範）</label>
+          </div>
+          <div id="rl-score" class="score jp rl-score"></div>
+        </div>
+      </div>
+
+      <div class="p-panel" data-ptool="echo" hidden>
+        <div class="r-board">
+          <div class="act-head"><h3>節奏回音</h3><span id="e-step"></span></div>
+          <div class="r-chips small" role="group" aria-label="難度">
+            <button class="chip e-lv" data-lv="1" aria-pressed="true">第1級：四分、二分</button>
+            <button class="chip e-lv" data-lv="2" aria-pressed="false">第2級：＋八分、休止</button>
+            <button class="chip e-lv" data-lv="3" aria-pressed="false">第3級：＋十六分、附點</button>
+            <button class="chip e-lv" data-lv="4" aria-pressed="false">第4級：綜合</button>
+          </div>
+          <div class="r-chips small" role="group" aria-label="長度">
+            <button class="chip e-bars-sel" data-bars="1" aria-pressed="true">1 小節</button>
+            <button class="chip e-bars-sel" data-bars="2" aria-pressed="false">2 小節</button>
+          </div>
+          <div id="e-notes" class="e-notes"></div>
+          <div id="e-line" class="e-line" hidden></div>
+          <div id="e-status" class="act-fb" role="status"></div>
+          <button id="e-tap" class="e-tap" disabled>敲！<small>點這裡，或按空白鍵、1～8</small></button>
+          <div class="act-btns">
+            <button id="e-again" class="btn" hidden>再挑戰一次</button>
+            <button id="e-next" class="btn primary" hidden>下一題</button>
+            <button id="e-start" class="btn primary">開始</button>
+          </div>
+          <div class="r-tap-ctl">
+            <div class="r-chips small" role="group" aria-label="速度">
+              <button class="chip e-sp" data-bpm="60" aria-pressed="true">每拍 1 秒</button>
+              <button class="chip e-sp" data-bpm="80" aria-pressed="false">每拍 0.75 秒</button>
+              <button class="chip e-sp" data-bpm="100" aria-pressed="false">每拍 0.6 秒</button>
+            </div>
+            <label class="r-rep"><input type="checkbox" id="e-count" checked> 網站敲之前數 4 下預備拍</label>
+            <label class="r-rep"><input type="checkbox" id="e-prep" checked> 換你敲之前數 4 下預備拍</label>
+            <label class="r-rep"><input type="checkbox" id="e-show" checked> 先看音符（取消就只能用聽的）</label>
+          </div>
+          <p id="e-best" class="act-best"></p>
+        </div>
+      </div>
+
+      <div class="p-panel" data-ptool="guess" hidden>
+        <div class="r-board">
+          <div class="act-head"><h3>猜猜是哪首歌</h3><span id="gs-step"></span></div>
+          <div class="rd-ctl">
+            <label class="rd-song">範圍 <select id="gs-range"></select></label>
+            <span class="rd-tip">選「學到第幾堂」，只出已經學過的曲子。</span>
+          </div>
+          <div id="gs-q" class="s-q"></div>
+          <div id="gs-choices" class="r-choices"></div>
+          <div id="gs-fb" class="act-fb" role="status"></div>
+          <div class="act-btns">
+            <button id="gs-more" class="btn" hidden>再多聽一點</button>
+            <button id="gs-replay" class="btn" hidden>再聽一次</button>
+            <button id="gs-next" class="btn primary" hidden>下一題</button>
+            <button id="gs-start" class="btn primary">開始</button>
+          </div>
+          <p id="gs-best" class="act-best"></p>
+        </div>
+      </div>
+  </section>
+
+  <!-- ========== 綜合對戰（2026-12-04 從遊戲挑戰拉出來成為獨立分頁，同日改名「綜合對戰」、按鈕移到頁首標題和分頁中間）：兩人同時答四選一題目；第N堂使用第1～N堂題庫（battle/questions.js） ========== -->
+  <section id="view-battle" class="view">
+      <div class="r-board bt-board">
+          <div class="act-head"><h3>綜合對戰</h3><span class="bt-tip">左右兩人各答各的題目・選好堂次後按「開始對戰」</span></div>
+          <div class="bt-wrap" id="bt-wrap">
+            <iframe id="bt-frame" class="bt-frame" title="綜合對戰" data-src="battle/index.html" allow="fullscreen" allowfullscreen></iframe>
+          </div>
+          <div class="act-btns"><button id="bt-full" class="btn primary">全螢幕對戰</button><button id="bt-menu" class="btn">回到選堂次</button></div>
+        </div>
+  </section>
+
+  <!-- ========== 空靈達人闖關選單（2026-12-05 從遊戲挑戰拉出來，頁首「空靈達人」按鈕進來）：內容由 js/rhythm-game.js 產生 ========== -->
+  <section id="view-dlevels" class="view" aria-label="空靈達人闖關選單">
+    <div id="rg-levels" class="r-board rg-levels"></div>
+  </section>
+
+  <!-- ========== 空靈達人（2026-12-05）：遊戲畫面（設定、跑譜、結算），不是分頁；由曲目練習按鈕或頁首「空靈達人」的闖關選單打開，內容由 js/rhythm-game.js 產生 ========== -->
+  <section id="view-daren" class="view" aria-label="空靈達人"></section>
+
+
+  <!-- ========== 五線譜轉簡譜 ========== -->
+  <!-- ========== 鼓靈感應（2026-11-23）：麥克風聽真的鼓，照順序亮起鋼片、記下敲過的音、可以重播 ========== -->
+  <section id="view-listen" class="view">
+    <div class="practice-intro">
+      <div><h2>鼓靈感應，鼓聲化作光。</h2>
+      <p class="intro-note">打開麥克風，敲空靈鼓。敲到哪一片，畫面就照順序亮起哪一片，並記下你敲過的音，可以重播聽聽看。</p></div>
+    </div>
+    <div class="act-stage ls-stage">
+      <div class="drum-col act-drum-col">
+        <div id="listen-drum" class="drum-host"></div>
+      </div>
+      <div class="act-side">
+        <div class="act-board ls-board">
+          <div class="act-head"><h3>鼓靈感應</h3><span id="ls-count">還沒敲</span></div>
+          <div class="ls-now" aria-live="polite"><b id="ls-big" class="ls-big">–</b><span id="ls-sol" class="ls-sol">敲一下空靈鼓</span></div>
+          <div class="ls-meter" aria-hidden="true"><i id="ls-level"></i></div>
+          <p id="ls-msg" class="ls-msg" role="status">按「開始感應」，第一次要允許使用麥克風。</p>
+          <div class="act-btns">
+            <button type="button" id="ls-mic" class="btn primary mic-toggle ls-mic" aria-pressed="false"><svg class="mic-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="ls-mic-t">開始感應</span></button>
+            <button type="button" id="ls-play" class="btn" disabled>重播</button>
+            <button type="button" id="ls-clear" class="btn ghost" disabled>清除</button>
+          </div>
+          <details class="ls-debug"><summary>偵測細節（沒反應時打開看）</summary>
+            <p id="ls-live">還沒開始感應</p>
+            <ol id="ls-dbg"></ol>
+          </details>
+          <div class="ls-sens"><span>環境</span>
+            <div class="r-chips small" role="group" aria-label="環境（靈敏度）">
+              <button type="button" class="chip ls-sens-btn" data-sens="quiet" aria-pressed="false">安靜</button>
+              <button type="button" class="chip ls-sens-btn" data-sens="normal" aria-pressed="true">一般</button>
+              <button type="button" class="chip ls-sens-btn" data-sens="noisy" aria-pressed="false">吵雜</button>
+            </div>
+          </div>
+        </div>
+        <div class="act-board ls-seq-board">
+          <div class="act-head"><h3>敲過的音</h3><span class="ls-hint">藍色左手・橘色右手</span></div>
+          <div id="ls-seq" class="ls-seq" aria-live="polite"><p class="ls-empty">敲過的音會照順序排在這裡。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-convert" class="view">
+    <div class="convert-wrap">
+      <div id="drop" class="drop" tabindex="0">
+        <svg class="drop-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="10" cy="16.5" r="1.8"/><path d="M11.8 16.5V11l3.2-1"/></svg>
+        <p class="drop-main"><span class="drop-drag">把五線譜檔拖到這裡，或</span><label class="link">點這裡選檔案<input id="file" type="file" accept=".musicxml,.xml,.mxl,.mid,.midi" hidden></label></p>
+        <p class="drop-sub">支援 MusicXML（.musicxml / .xml / .mxl）和 MIDI（.mid）。PDF 或照片請先轉檔，見「使用說明」。</p>
+        <button id="btn-blank" class="btn ghost small">或直接輸入簡譜</button>
+      </div>
+      <div id="conv-err" class="err" hidden></div>
+
+      <div id="conv-result" hidden>
+        <div class="panel conv-head">
+          <div class="row">
+            <label class="lbl" for="c-title">曲名</label>
+            <input id="c-title" type="text">
+          </div>
+          <div class="info-grid">
+            <div><span>來源</span><b id="c-src">—</b></div>
+            <div><span>原譜調號</span><b id="c-key">—</b></div>
+            <div><span>拍號</span><b id="c-time">—</b></div>
+            <div><span>速度</span><b id="c-bpm">—</b></div>
+          </div>
+          <div class="row" id="c-part-row" hidden>
+            <label class="lbl" for="c-part">旋律聲部</label>
+            <select id="c-part"></select>
+          </div>
+          <div class="row">
+            <label class="lbl" for="c-tonic">1 =</label>
+            <select id="c-tonic"></select>
+            <span class="hint">換「1」是哪個音，就是移調。選項後面是能在 8 音鼓上敲的比例。</span>
+          </div>
+          <div id="c-stat" class="cstat"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="ph">簡譜預覽 <small>標紅的音 8 音鼓敲不到</small></h3>
+          <div id="c-score" class="score jp"></div>
+        </div>
+
+        <div class="panel two">
+          <div>
+            <h3 class="ph">簡譜文字（可以直接改）</h3>
+            <textarea id="c-text" spellcheck="false" rows="9"></textarea>
+            <div id="c-parse-err" class="err small" hidden></div>
+          </div>
+          <div>
+            <h3 class="ph">歌詞（選填）</h3>
+            <textarea id="c-lyrics" spellcheck="false" rows="4" placeholder="中文一個字對一個音；也可以用空白分開，_ 代表這個音沒有字"></textarea>
+            <div class="row compact">
+              <label class="lbl" for="c-time-in">拍號</label><input id="c-time-in" type="text" size="5">
+              <label class="lbl" for="c-bpm-in">速度</label><input id="c-bpm-in" type="number" min="30" max="200" style="width:5em">
+            </div>
+            <details class="fmt">
+              <summary>簡譜文字怎麼寫？</summary>
+              <ul>
+                <li><code>1～7</code> 音符，<code>0</code> 休止符，<code>|</code> 小節線，換行 = 樂譜換行</li>
+                <li><code>1'</code> 高音（上加點），<code>5,</code> 低音（下加點）</li>
+                <li><code>5_</code> 半拍（一條底線），<code>5=</code> 四分之一拍（兩條底線）</li>
+                <li><code>5.</code> 附點，<code>-</code> 延長一拍，<code>~5</code> 連結線（不重敲）</li>
+                <li><code>#4</code>、<code>b7</code> 升降音（8 音鼓敲不到）</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="c-try" class="btn primary">在鼓上練習這首</button>
+          <button id="c-save" class="btn">存到「我的曲目」</button>
+          <button id="c-dl" class="btn ghost">下載簡譜文字（.txt）</button>
+          <button id="c-print" class="btn ghost">列印簡譜</button>
+        </div>
+      </div>
+
+      <div class="panel backup">
+        <h3 class="ph">我的曲目備份</h3>
+        <p class="hint">「我的曲目」只存在這台電腦的這個瀏覽器裡。換電腦或清除瀏覽器資料前，先匯出備份。</p>
+        <div class="actions left">
+          <button id="b-export" class="btn ghost small">匯出備份</button>
+          <label class="btn ghost small">匯入備份<input id="b-import" type="file" accept=".json" hidden></label>
+          <span id="b-count" class="hint"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 使用說明 ========== -->
+  <section id="view-help" class="view">
+    <div class="help">
+      <div class="panel help-card help-tour"><p><b>第一次用？</b>跟著新手導覽，1 分鐘認識曲目練習的按鈕。</p><button type="button" class="btn primary" data-tour-start>重新看新手導覽</button></div>
+      <article class="panel help-card help-drum">
+        <header class="help-head"><h2>8 音鼓音位</h2><p>上課前先對照鼓面，認清每個音的位置。</p></header>
+        <div class="drum-map">
+          <figure class="drum-map-fig">
+          <svg class="drum-map-svg" viewBox="-40 -125 980 1055" role="img" aria-labelledby="drum-map-title">
+          <title id="drum-map-title">8 音空靈鼓音位圖：由上方順時針 6、2、高音1、4、7、3、5、1</title>
+          <defs><radialGradient id="mapSteel" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="#6a707b"/><stop offset=".55" stop-color="#30343c"/><stop offset="1" stop-color="#17191d"/></radialGradient><marker id="mapArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <path class="map-arc" d="M270.9 6.8A478 478 0 0 1 816.2 142.7" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" marker-end="url(#mapArrow)"/>
+          <text class="map-cap" x="450" y="-62" text-anchor="middle">上方・順時針</text>
+          <circle cx="450" cy="450" r="440" fill="url(#mapSteel)" stroke="#101215" stroke-width="6"/>
+          <circle cx="450" cy="450" r="120" fill="none" stroke="#7b808a" stroke-width="3" opacity=".55"/><circle cx="450" cy="450" r="46" fill="#1b1d22" stroke="#5b606a" stroke-width="3"/>
+          <g class="map-key R"><ellipse cx="550.3" cy="207.9" rx="93.6" ry="72" transform="rotate(-67.5 550.3 207.9)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="550.3" cy="207.9" r="50" fill="#f6f0e1" class="badge"/><text x="550.3" y="227.9" text-anchor="middle" class="num">6</text><rect class="sol-bg" x="519.9" y="281.1" width="60.8" height="40" rx="20"/><text x="550.3" y="311.9" text-anchor="middle" class="sol">La</text></g>
+          <g class="map-key R"><ellipse cx="692.1" cy="349.7" rx="116.5" ry="89.6" transform="rotate(-22.5 692.1 349.7)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="692.1" cy="349.7" r="50" fill="#f6f0e1" class="badge"/><text x="692.1" y="369.7" text-anchor="middle" class="num">2</text><rect class="sol-bg" x="661.7" y="422.9" width="60.8" height="40" rx="20"/><text x="692.1" y="453.7" text-anchor="middle" class="sol">Re</text></g>
+          <g class="map-key R"><ellipse cx="692.1" cy="550.3" rx="85.3" ry="65.6" transform="rotate(22.5 692.1 550.3)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="692.1" cy="550.3" r="50" fill="#f6f0e1" class="badge"/><text x="692.1" y="570.3" text-anchor="middle" class="num">1</text><circle cx="692.1" cy="516.3" r="6" class="hdot"/><rect class="sol-bg" x="631.7" y="623.5" width="120.8" height="40" rx="20"/><text x="692.1" y="654.3" text-anchor="middle" class="sol">高音Do</text></g>
+          <g class="map-key R"><ellipse cx="550.3" cy="692.1" rx="104" ry="80" transform="rotate(67.5 550.3 692.1)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="550.3" cy="692.1" r="50" fill="#f6f0e1" class="badge"/><text x="550.3" y="712.1" text-anchor="middle" class="num">4</text><rect class="sol-bg" x="519.9" y="765.3" width="60.8" height="40" rx="20"/><text x="550.3" y="796.1" text-anchor="middle" class="sol">Fa</text></g>
+          <g class="map-key L"><ellipse cx="349.7" cy="692.1" rx="89.4" ry="68.8" transform="rotate(112.5 349.7 692.1)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="349.7" cy="692.1" r="50" fill="#f6f0e1" class="badge"/><text x="349.7" y="712.1" text-anchor="middle" class="num">7</text><rect class="sol-bg" x="319.3" y="765.3" width="60.8" height="40" rx="20"/><text x="349.7" y="796.1" text-anchor="middle" class="sol">Si</text></g>
+          <g class="map-key L"><ellipse cx="207.9" cy="550.3" rx="110.2" ry="84.8" transform="rotate(157.5 207.9 550.3)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="207.9" cy="550.3" r="50" fill="#f6f0e1" class="badge"/><text x="207.9" y="570.3" text-anchor="middle" class="num">3</text><rect class="sol-bg" x="177.5" y="623.5" width="60.8" height="40" rx="20"/><text x="207.9" y="654.3" text-anchor="middle" class="sol">Mi</text></g>
+          <g class="map-key L"><ellipse cx="207.9" cy="349.7" rx="98.8" ry="76" transform="rotate(202.5 207.9 349.7)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="207.9" cy="349.7" r="50" fill="#f6f0e1" class="badge"/><text x="207.9" y="369.7" text-anchor="middle" class="num">5</text><rect class="sol-bg" x="168.8" y="422.9" width="78.2" height="40" rx="20"/><text x="207.9" y="453.7" text-anchor="middle" class="sol">Sol</text></g>
+          <g class="map-key L"><ellipse cx="349.7" cy="207.9" rx="122.7" ry="94.4" transform="rotate(247.5 349.7 207.9)" fill="#2d3138" stroke="#8d929b" stroke-width="4"/><circle cx="349.7" cy="207.9" r="50" fill="#f6f0e1" class="badge"/><text x="349.7" y="227.9" text-anchor="middle" class="num">1</text><rect class="sol-bg" x="319.3" y="281.1" width="60.8" height="40" rx="20"/><text x="349.7" y="311.9" text-anchor="middle" class="sol">Do</text></g>
+          </svg>
+            <figcaption>鼓面俯視圖（Canva 第1堂第40頁）</figcaption>
+          </figure>
+          <div class="drum-map-info">
+            <h3>由上方順時針</h3>
+            <ol class="drum-order">
+              <li class="R">6</li><li class="R">2</li><li class="R hi" aria-label="高音1">1</li><li class="R">4</li><li class="L">7</li><li class="L">3</li><li class="L">5</li><li class="L">1</li>
+            </ol>
+            <h3>左右手分工</h3>
+            <dl class="hand-list">
+              <div class="L"><dt>左手（藍）</dt><dd><span>1</span><span>3</span><span>5</span><span>7</span></dd></div>
+              <div class="R"><dt>右手（橘）</dt><dd><span>2</span><span>4</span><span>6</span><span class="hi" aria-label="高音1">1</span></dd></div>
+            </dl>
+            <p class="drum-map-note">網站上的鼓面、簡譜顏色都照這個分工。</p>
+          </div>
+        </div>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>曲目練習</h2><p>每個按鈕做什麼。</p></header>
+        <dl class="help-terms">
+          <div><dt>自由敲</dt><dd>直接點鼓面的鋼片，或按鍵盤 1～7、8（高音 1）。</dd></div>
+          <div><dt>鼓面數字</dt><dd>播放下面的選項。取消勾選，鼓面上的數字會藏起來（簡譜上的數字還在），用來練習背音位；想連唱名一起藏，再取消「唱名」。</dd></div>
+          <div><dt>播放／暫停</dt><dd>按「播放」鼓棒會自動敲給你看，簡譜跟著亮；播放中同一顆按鈕變成「暫停」，再按「播放」就從停下的音接著。可以調速度、開「重複播放」。鍵盤空白鍵也能播放／暫停。</dd></div>
+          <div><dt>跟著敲</dt><dd>鼓面上會用黃色虛線圈出下一個要敲的音，敲對才往下走，結束時告訴你錯了幾次。8 音鼓敲不到的音（紅色）會自動跳過。</dd></div>
+          <div><dt>回到開頭</dt><dd>停下來、回到第一個音，等你再按「播放」或「跟著敲」才開始。</dd></div>
+          <div><dt>用手機、平板</dt><dd>曲目練習會排成一個畫面：上面是鼓面、中間是簡譜（播放時會自動捲到目前的音）、最下面是播放鈕。速度和唱名、鼓棒這些勾選收在右下角「設定」裡，點了才彈出來，按「完成」收起。</dd></div>
+          <div><dt>淺色／深色</dt><dd>右上角的開關，點一下就在淺色、深色畫面之間切換。教室比較暗、或晚上練習時用深色比較不刺眼。</dd></div>
+          <div><dt>鼓色</dt><dd>鼓面左上角的「鼓色」按鈕，點一下往下展開，可以換鼓面顏色：墨黑、古銅、青綠、寶藍、紫藤、玫瑰、銀白。課堂活動和遊戲裡的鼓也會一起換。兩種設定都會記在這台電腦的這個瀏覽器。</dd></div>
+          <div><dt>今天練了幾分鐘</dt><dd>在左上角的標題下面。有敲鼓或播放示範時才計時，停下來 6 秒就停止。旁邊 7 個小圓點是最近 7 天：半滿表示有練，金色表示練滿 10 分鐘。紀錄只存在這台電腦的這個瀏覽器。</dd></div>
+          <div><dt>點簡譜跳轉</dt><dd>播放中點簡譜上的數字，直接跳到那個音接著播；跟著敲時點數字，就從那個音開始練；沒在播放時點數字，會把起點移到那裡，再按「播放」或「跟著敲」開始。</dd></div>
+        </dl>
+        <p class="help-tip">暫停在第二句時按「跟著敲」，就從第二句接著練。</p>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>音階練習曲</h2><p>選曲選單第1、2堂裡的「音階來回」。</p></header>
+        <dl class="help-terms">
+          <div><dt>音階來回・單手</dt><dd>第1堂（p58、p61-64）：從 1 敲到高音 1 再敲回 1。選這首會自動關掉左右手顏色和鼓棒（第1堂還沒教分工），換別首就恢復。</dd></div>
+          <div><dt>音階來回・雙手分工</dt><dd>第2堂（p51-57）：一樣的音，照 1 3 5 7 左手、2 4 6 高音1 右手敲。</dd></div>
+          <div><dt>速度</dt><dd>原速每 1.5 秒一下，按「慢速」每 2 秒一下，跟教案「每 2 秒一下 → 每 1.5 秒一下」一樣。老師可以按「播放」帶全班一起敲。</dd></div>
+        </dl>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>課堂活動：音位・左右手（第1、2堂）</h2><p>教案的課堂活動做成小遊戲和投影工具，分成 4 類（分頁上方切換）。可以投影帶全班，也可以讓學生自己玩。</p></header>
+        <dl class="help-terms">
+          <div><dt>看數字找音位</dt><dd>畫面出一個數字，點鼓面上的位置（或按鍵盤 1～8）。</dd></div>
+          <div><dt>看唱名找音位</dt><dd>畫面出 Do、Re、Mi…，找出它在鼓面上的位置。鼓面上的唱名會藏起來。</dd></div>
+          <div><dt>聽聲音找音位</dt><dd>播一個音，猜是哪一片；敲錯會告訴你要找的比較高還是比較低。可以按「再聽一次」。</dd></div>
+          <div><dt>音階來回計時</dt><dd>1 敲到高音 1 再敲回 1，共 15 下，第一下開始計時。</dd></div>
+          <div><dt>左右手快問快答</dt><dd>鼓面亮出一個音，回答用左手還是右手（按鈕，或鍵盤 ← →）。每題鼓面會轉向上、下、左、右其中一邊（數字不會倒過來），學生要看數字判斷，不能只看在左邊還是右邊；不想轉可以取消「每題轉動鼓面」。</dd></div>
+          <div><dt>背音位挑戰</dt><dd>勾「鼓面不顯示數字」，鼓面上的數字和唱名都藏起來，要靠記憶找位置。</dd></div>
+          <div><dt>計分</dt><dd>一回合 10 題，第一次就答對才算分。最佳紀錄只存在這台電腦的這個瀏覽器。</dd></div>
+          <div><dt>鼓靈感應</dt><dd>上方「鼓靈感應」分頁：按「開始感應」（第一次要允許使用麥克風），敲空靈鼓，網站會照順序亮起敲到的鋼片，下面排出你敲過的音（藍色左手、橘色右手）。「重播」用網站的鼓聲照你敲的快慢播一次；「清除」重來。太吵或常亮錯，把「環境」改成「吵雜」；敲了沒反應，改成「安靜」。曲目練習的「設定」、課堂活動和遊戲挑戰右上角的麥克風按鈕也能打開，跟著敲和遊戲就能直接敲空靈鼓作答。網站自己播示範時聽到的聲音不算；感應時網站不會再出聲。</dd></div>
+          <div><dt>真實鼓聲</dt><dd>鼓聲是用真的 8 音空靈鼓錄下來的。取消「真實鼓聲」就改用電腦合成的鼓聲，音準一定對，可以拿來對照。曲目練習的「設定」、課堂活動和遊戲挑戰分頁右上角都有這個開關，改一個其他也跟著改，這台電腦會記住。</dd></div>
+          <div><dt>答對答錯音效</dt><dd>答對會「叮咚」、答錯會「嘟嘟」（課堂活動的音位、五線譜、算算看，和「遊戲挑戰」分頁都有）。不想要可以取消分頁右上角的「答對答錯音效」，這台電腦會記住。</dd></div>
+                            </dl>
+        <p class="help-tip">投影帶全班時，可以讓全班先喊出答案，再請一位同學上台點。</p>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>課堂活動：節奏教室（第3～6堂）</h2><p>音符顏色和說法照教案。預設 1 拍 = 1 秒（「4 秒 1 下」），音符大家族和音符敲敲看可以調每拍幾秒。</p></header>
+        <dl class="help-terms">
+          <div><dt>音符大家族</dt><dd>休止符、音符（慢走、走路、慢跑、快跑、衝刺）、附點（邊跑邊跳）的卡片，有名稱、長度和簡譜寫法。點一張卡會有節拍聲，聽它有多長。上方可以選每拍 2／1.5／1／0.5 秒，或拉速度條（0.5～2 秒，每格 0.25 秒），卡片上的秒數（例：全音符「4 秒 1 下」→ 每拍 0.5 秒時「2 秒 1 下」）會跟著變。</dd></div>
+          <div><dt>音符敲敲看</dt><dd>第6堂的「音符敲敲看」：選一種音符，按「開始」先數 4 下預備拍（可以取消「先數 4 下預備拍」），再跟著數 1～8 一起敲，可以重複 1、3、5 遍。速度從「慢」到「更快」，或拉速度條。「綜合練習」從全音符一路敲到十六分音符。「隨機組合」把各種音符混在一起排 2 行（每行 8 拍），按「換一組」重新排。</dd></div>
+          <div><dt>算算看</dt><dd>第3、4、5堂的活動1 題目（例：全音符敲 3 下＋二分音符敲 5 下，敲完要幾秒）。學生可以點選項作答；老師也可以按「公布答案」。「聽聽看」會一邊敲一邊數秒。</dd></div>
+                  </dl>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>課堂活動：五線譜（第7、8堂）</h2><p>一回合 10 題，計分方式和音位遊戲一樣。</p></header>
+        <dl class="help-terms">
+          <div><dt>看位置說唱名</dt><dd>五線譜上出一個音，選它的唱名。答對會聽到它在空靈鼓上的聲音，並說出在第幾線、第幾間，還有簡譜和音名（例：Fa = 4 = F）。</dd></div>
+          <div><dt>音符放哪裡</dt><dd>第7堂活動 1-1、1-2：出一個唱名，點五線譜上的位置。錯兩次會用虛線提示正確位置。</dd></div>
+          <div><dt>符號大考驗</dt><dd>高音、中音、低音譜記號，小節線、終止線、反覆記號、連音線、拍號（橘色的就是要回答的符號）。答對會說明它的意思，例如反覆記號是「傳送門」、連音線是「橋」。答對後不會自動換題，講解完按「下一題」（最後一題是「看結果」），看說明的時間不算進作答秒數。</dd></div>
+        </dl>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>課堂活動：簡譜翻唱名（每一堂）</h2><p>每堂的「簡譜練習」：先看簡譜念唱名，再公布答案。</p></header>
+        <dl class="help-terms">
+          <div><dt>選曲目</dt><dd>曲目和歌詞都跟「曲目練習」一樣，照堂次分組。字可以調成中、大、特大，方便投影。</dd></div>
+          <div><dt>公布唱名／歌詞</dt><dd>一開始只看得到簡譜。按「公布唱名」、「公布歌詞」翻開全部，再按一次藏起來。</dd></div>
+          <div><dt>點一個數字</dt><dd>聽它的聲音，也只翻開這個音的唱名，適合一個一個問。</dd></div>
+                  </dl>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>遊戲挑戰</h2><p>用學過的音位、節奏和曲子來挑戰的遊戲（不是教案裡的活動，所以放在自己的分頁）。可以分組比賽，也可以自己破紀錄。</p></header>
+        <dl class="help-terms">
+          <div><dt>音位記憶接龍</dt><dd>網站先敲幾個音（鼓面會亮），學生照順序敲回來。全部敲對就多一個音進下一回合；順序錯了可以再聽一次，同一回合錯第二次就結束。最佳紀錄是「最多記住幾個音」。</dd></div>
+          <div><dt>節奏回音</dt><dd>先數 4 下預備拍，網站敲一段節奏（1 或 2 小節），再數 4 下預備拍，然後換學生照樣敲（「網站敲之前」「換你敲之前」兩個預備拍都可以取消）：點「敲！」、按空白鍵或 1～8。敲完會畫出時間軸：圓點是該敲的位置（綠＝準、黃＝差一點、空心＝漏掉），三角形是學生敲的位置（橘色＝多敲）。完美 3 分、很好 2 分、差一點 1 分，一回合 10 題。可以選 4 個難度（第4級「綜合」加上附點八分、反拍、切分音等更難的節奏）、長度 1 小節或 2 小節（每一級都能選）、3 種速度；取消「先看音符」就只能用聽的。「再挑戰一次」可以重敲，但分數照第一次。</dd></div>
+          <div><dt>猜猜是哪首歌</dt><dd>播曲子開頭 4 個音，從選項猜歌名；猜不出來按「再多聽一點」（7、10、14 個音）。聽 4 個就猜到 3 分、7 個 2 分、更多 1 分，猜錯一次扣 1 分；一回合 10 題。上方「範圍」選學到第幾堂，就只出學過的曲子。</dd></div>
+          <div><dt>聽音猜鐵片</dt><dd>連播兩個音，猜「哪一片鐵片比較大」（也可以改成「哪個音比較高」或兩種混合）。記住：鐵片越大聲音越低。答對後兩片鐵片會照真實大小出現，按「下一題」再繼續。難度：簡單（兩個音差很多）、普通、挑戰（很接近）。點鐵片可以單獨再聽，鍵盤 ← → 也能作答。一回合 10 題。</dd></div>
+          <div><dt>綜合對戰（頁首金紅色按鈕）</dt><dd>兩人同時答四選一題目，答對就出招。連續答對會換招：1 連衝刺斬或鼓棒連打，2 連音波彈，3 連以上放必殺技「八音共鳴」。對戰中有配樂和音效，左下角「配樂」可以關掉。可以按「全螢幕對戰」投影。</dd></div>
+          <div><dt>全班接力</dt><dd>選曲子、填全班人數，曲子裡鼓上敲得到的音依序分給 A、B、C……（超過 26 人接 AA、AB），簡譜每個音下面的小圓章就是負責的人；也可以改成「座號 1、2、3」（簡譜下面寫成「3號」）。用字母比較不會跟簡譜的數字搞混。「跟著節拍自動走」照曲子節奏前進（可選很慢、慢、原速，可先數 4 下預備拍）；「老師按『下一個』」一個一個走（空白鍵、→ 也可以）。勾「網站也一起敲」會有示範聲音。</dd></div>
+          <div><dt>分組計分</dt><dd>按「遊戲挑戰」或「課堂活動」分頁右上角的「分組計分」，畫面底部會出現計分板：2～4 隊，點隊名可以改名，按 +1／−1 加減分，分數最高的隊會標「領先」。分數會一直留著，按「全部歸零」才清掉；按「收起」就藏起來。兩個分頁共用同一個計分板，任何活動都能搭配使用。</dd></div>
+        </dl>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>五線譜轉簡譜：先準備樂譜檔</h2><p>網站讀的是「樂譜檔」，不是圖片。三種來源：</p></header>
+        <ol class="help-steps">
+          <li><h3>網路上下載</h3><p>MuseScore 樂譜網站（musescore.com）或其他樂譜網站，下載時選 <b>MusicXML</b> 或 <b>MIDI</b>。</p></li>
+          <li><h3>自己打譜</h3><p>免費軟體 MuseScore（musescore.org）打好譜 → 檔案 → 匯出 → 選「MusicXML」。</p></li>
+          <li><h3>只有 PDF 或照片</h3><p>用免費軟體 <b>Audiveris</b>（audiveris.github.io，五線譜辨識）：</p>
+            <ol class="help-sub">
+              <li>開啟 PDF 或圖片 → 按「Book → Transcribe」等它辨識。</li>
+              <li>辨識完在畫面上檢查有沒有認錯的音（圖片越清楚越準）。</li>
+              <li>「Book → Export Book As…」存成 .mxl，再拖進這個網站。</li>
+            </ol>
+            <p>也可以用 MuseScore 4 的「匯入 PDF」功能（需要網路）。</p>
+          </li>
+        </ol>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>轉換規則</h2><p>轉出來的簡譜是怎麼決定的。</p></header>
+        <dl class="help-terms">
+          <div><dt>主旋律</dt><dd>同一時間有好幾個音（和弦）時取最高音；有好幾個聲部時預設用音符最多的那一個，可以自己換。</dd></div>
+          <div><dt>調號</dt><dd>依原譜調號決定「1」是哪個音（首調唱名）。小調曲子照簡譜慣例用關係大調當 1，所以主音會是 6。</dd></div>
+          <div><dt>高度</dt><dd>自動挑最多音落在 8 音鼓（1～7＋高音 1）上的八度。</dd></div>
+          <div><dt>敲不到的音</dt><dd>標紅：低音、更高的高音、升降音。可以在「1 =」換個調試試，選項會列出各調能敲的比例。</dd></div>
+          <div><dt>節奏</dt><dd>最短到四分之一拍（十六分音符）；三連音等特殊節奏會被近似成最接近的長度。反覆記號不會自動展開。</dd></div>
+          <div><dt>修改</dt><dd>轉出來的簡譜可以直接在文字框修改，預覽會同步更新。</dd></div>
+        </dl>
+      </article>
+      <article class="panel help-card">
+        <header class="help-head"><h2>空靈達人（節奏遊戲）</h2><p>音符從右邊跑過來，碰到左邊那條線的時候敲，看看你敲得準不準。</p></header>
+        <dl class="help-terms">
+          <div><dt>怎麼進去</dt><dd>在「曲目練習」選好曲子，按「空靈達人」；或按頁首青綠色的「空靈達人」按鈕，從關卡裡選一首。</dd></div>
+          <div><dt>怎麼敲</dt><dd>點畫面上的鼓面，或用鍵盤 1～7，8 是高音 1。珠的顏色就是那個音的顏色（Do 藍、Re 青、Mi 綠、Fa 黃、Sol 橙、La 紅、Si 紫，高音比較亮、上面有點）；外框藍色用左手、橘色用右手。</dd></div>
+          <div><dt>完美、不錯、錯過</dt><dd>剛好在線上敲是「完美」，差一點點是「不錯」，沒敲到或敲錯音是「錯過」。沒有音的時候亂敲會算「多敲」，會扣一點分。灰色的小珠是鼓上沒有的音，不用敲。</dd></div>
+          <div><dt>星星</dt><dd>50% 一顆、70% 兩顆、90% 而且錯過很少三顆。用 75% 或 100% 速度拿到 1 顆星，就會打開下一堂的關卡。判定可以選「寬鬆」，比較容易過關。</dd></div>
+          <div><dt>還不熟的時候</dt><dd>選「等待模式」：音符會停在線上等你，敲對才往下，不會失敗。也可以用「分段」只練幾個小節，練好了再挑戰整首；速度先用 50%。</dd></div>
+          <div><dt>給老師看成績</dt><dd>結束後按「複製成績摘要」，貼到聯絡簿或訊息裡就可以了。紀錄只存在這台裝置的瀏覽器（無痕模式可能存不住）。</dd></div>
+          <div><dt>覺得一直「太晚」</dt><dd>在設定頁按「校正延遲」，跟著閃光敲 8 下，網站會幫你調整。</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+</main>
+
+<!-- 分組對抗計分板（2026-11-10）：浮在畫面底部，課堂活動和遊戲挑戰兩個分頁都能用 -->
+<aside id="team-board" class="team-board" aria-label="分組計分板" hidden>
+  <div class="team-head">
+    <b>分組計分</b>
+    <label class="team-n">隊數 <select id="team-count"><option value="2">2 隊</option><option value="3">3 隊</option><option value="4">4 隊</option></select></label>
+    <button id="team-reset" class="btn ghost small">全部歸零</button>
+    <button id="team-close" class="team-close" aria-label="收起計分板">收起</button>
+  </div>
+  <div id="team-list" class="team-list"></div>
+</aside>
+
+<div id="print-area" aria-hidden="true"></div>
+
+<script src="js/jianpu.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/look.js"></script>
+<script src="js/more-sheet.js"></script>
+<script src="js/practice-time.js"></script>
+<script src="js/drum-samples.js"></script>
+<script src="js/drum.js"></script>
+<script src="js/mic.js"></script>
+<script src="js/listen.js"></script>
+<script src="js/convert.js"></script>
+<script src="js/app.js"></script>
+<script src="js/activities.js"></script>
+<script src="js/act-rhythm.js"></script>
+<script src="js/act-staff.js"></script>
+<script src="js/act-read.js"></script>
+<script src="js/play.js"></script>
+<script src="js/play-pitch.js"></script>
+<script src="js/play-relay.js"></script>
+<script src="js/play-battle.js"></script>
+<script src="js/act-team.js"></script>
+<script src="js/rhythm-engine.js"></script><!-- 空靈達人（2026-12-05） -->
+<script src="js/rhythm-progress.js"></script>
+<script src="js/rhythm-game.js"></script>
+<script src="js/remember.js"></script>
+<script src="js/help-cards.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/embed.js"></script><!-- 和島嶼版合併（2026-12-10） -->
+</body>
+</html>

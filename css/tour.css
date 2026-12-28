@@ -1,0 +1,37 @@
+/* 新手導覽（js/tour.js）：暗色遮罩＋亮框挖洞＋說明卡片（2026-11-24） */
+.tour { position: fixed; inset: 0; z-index: 9000; opacity: 0; transition: opacity .25s; }
+.tour.is-on { opacity: 1; }
+/* 亮框：用超大的外陰影把框外面都壓暗 */
+.tour-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax #10181399, 0 0 0 3px #e8c877; transition: left .35s cubic-bezier(.3,.7,.2,1), top .35s cubic-bezier(.3,.7,.2,1), width .35s cubic-bezier(.3,.7,.2,1), height .35s cubic-bezier(.3,.7,.2,1); pointer-events: none; }
+.tour.is-center .tour-hole { box-shadow: 0 0 0 200vmax #10181399; }
+.tour-card { position: fixed; width: min(340px, calc(100vw - 24px)); padding: 16px 18px 14px; border-radius: 16px; background: #fffdf6; color: #2b3a30; border: 1px solid #d6dacb; box-shadow: 0 14px 40px #0f1a1459; transition: left .35s cubic-bezier(.3,.7,.2,1), top .35s cubic-bezier(.3,.7,.2,1); }
+.tour.is-center .tour-card { width: min(400px, calc(100vw - 32px)); text-align: center; padding: 24px 24px 18px; }
+.tour-step { font-size: 13px; color: #8a6a24; letter-spacing: 1px; margin-bottom: 4px; }
+.tour-card h3 { margin: 0 0 6px; font-size: 19px; color: #22402f; letter-spacing: 1px; }
+.tour.is-center .tour-card h3 { font-size: 22px; }
+.tour-text { margin: 0 0 14px; font-size: 15px; line-height: 1.7; color: #3c4a3e; }
+.tour-btns { display: flex; align-items: center; gap: 8px; }
+.tour.is-center .tour-btns { justify-content: center; }
+.tour-gap { flex: 1; }
+.tour.is-center .tour-gap { display: none; }
+.tour-btns button { min-height: 40px; padding: 4px 14px; border-radius: 9px; border: 1px solid #a9bba5; background: #fffdf6; color: #2f4a37; font: inherit; font-size: 15px; cursor: pointer; }
+.tour-btns button:hover { background: #f1f4ea; }
+.tour-btns .tour-next { background: #39684f; border-color: #39684f; color: #fffdf6; font-weight: 700; }
+.tour-btns .tour-next:hover { background: #2a543e; }
+.tour-btns .tour-skip { border-color: transparent; background: transparent; color: #6a7566; padding-left: 4px; padding-right: 4px; }
+.tour-btns button:focus-visible { outline: 3px solid #377762; outline-offset: 2px; }
+:root[data-theme="dark"] .tour-card { background: #18211c; color: #dfe6dc; border-color: #34463b; box-shadow: 0 14px 40px #000000a6; }
+:root[data-theme="dark"] .tour-card h3 { color: #e6efe3; }
+:root[data-theme="dark"] .tour-text { color: #c9d4c7; }
+:root[data-theme="dark"] .tour-step { color: #e8c877; }
+:root[data-theme="dark"] .tour-btns button { background: #18211c; border-color: #4a5e50; color: #dfe6dc; }
+:root[data-theme="dark"] .tour-btns button:hover { background: #222e27; }
+:root[data-theme="dark"] .tour-btns .tour-next { background: #39684f; border-color: #39684f; color: #fffdf6; }
+:root[data-theme="dark"] .tour-btns .tour-skip { background: transparent; border-color: transparent; color: #aebdac; }
+:root[data-theme="dark"] .tour-hole { box-shadow: 0 0 0 200vmax #050a07b3, 0 0 0 3px #e8c877; }
+@media (prefers-reduced-motion: reduce) { .tour, .tour-hole, .tour-card { transition: none; } }
+
+/* 使用說明最上面的「重新看新手導覽」 */
+.help-tour { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 20px !important; }
+.help-tour p { margin: 0; }
+.help-tour .btn { min-height: 42px; }

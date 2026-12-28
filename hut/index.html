@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>空靈鼓備課小屋</title>
+<style>
+:root{color-scheme:light;--ink:#1d2b3a;--soft:#4f6072;--green:#1a7f45;--dgreen:#105c30;--sun:#ffc531;--dsun:#d79a08;--line:#d5dfe6;--L:#1f66b5;--R:#c65a12}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#cbe8fb;color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,a.btn{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #0b62c4;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.tabs{display:flex;gap:8px;padding:10px 16px;background:#fff;justify-content:center}
+.tabs button{border:0;background:none;padding:0 16px;border-radius:10px;font-weight:700;color:var(--soft)}
+.tabs [aria-selected=true]{background:var(--ink);color:#fff}
+#hut{max-width:520px;margin:0 auto;background:#fff;padding-bottom:96px}
+.room{position:relative;background:#e9b67b}
+.room svg{display:block;width:100%;height:auto}
+.room h1{position:absolute;left:16px;top:14px;font-size:26px;line-height:1.2;background:#fff;padding:6px 14px;border-radius:12px}
+.pad{cursor:pointer}.pad.hit .t{fill:#ffe79a}
+#own{cursor:pointer}#own.hop{animation:hop .9s ease-out}
+@keyframes hop{0%,40%,75%,100%{transform:none}20%{transform:translateY(-14px)}58%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){#own.hop{animation:none}}
+.tip{padding:10px 16px;background:#7a4a24;color:#fff;font-size:15px}
+.pick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:16px 16px 4px}
+.pick button{position:relative;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:700;font-size:18px;padding:0}
+.pick [aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.pick .ok::after{content:"";position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--sun);border:2px solid #fff}
+section{padding:18px 16px 0}
+h2{font-size:24px;line-height:1.3}h3{font-size:19px;margin-bottom:8px}
+.song{color:var(--green);font-weight:700}
+ul{margin:8px 0 0;padding-left:1.3em}
+video{display:block;width:100%;aspect-ratio:16/9;background:#26352d;border-radius:14px}
+.bar{display:flex;gap:3px;height:16px}.bar i{border-radius:4px}
+.flow{list-style:none;padding:0;margin:8px 0 0}.flow li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;padding:5px 0}
+.flow b{width:16px;height:16px;border-radius:4px}.flow span:last-child{color:var(--soft)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;font-weight:700;font-size:17px;text-decoration:none;padding:8px 14px}
+.go{background:var(--green);color:#fff!important;box-shadow:0 4px 0 var(--dgreen)}
+.ready{background:var(--sun);box-shadow:0 4px 0 var(--dsun)}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{padding:12px 0;font-weight:700;cursor:pointer;min-height:48px}details p{padding:0 0 14px}
+label{display:flex;gap:12px;align-items:center;min-height:46px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);flex:none}
+.dock{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:520px;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+dialog{border:0;border-radius:20px;padding:26px 22px;max-width:340px;width:calc(100% - 32px);text-align:center;color:var(--ink)}
+dialog::backdrop{background:#0f2a3dbb}
+.badge{width:132px;height:132px;margin:0 auto 14px;border-radius:50%;background:var(--sun);border:6px solid var(--dsun);display:grid;place-content:center;font-weight:700;line-height:1.35}
+dialog .btn{margin-top:12px}
+#plan{max-width:860px;margin:0 auto;background:#fff;padding:24px max(16px,4vw) 60px}
+#plan section{padding:28px 0 0}#plan h1{font-size:32px;line-height:1.2;margin-bottom:10px}
+#plan li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+</style>
+</head>
+<body>
+
+<main id="hut">
+  <div class="room">
+    <h1>夢幻空靈鼓</h1>
+    <svg viewBox="0 0 400 356" role="group" aria-label="小屋裡的空靈鼓和屋主，點鋼片會出聲">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7cc8f2"/><stop offset="1" stop-color="#d3f0fb"/></linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c88746"/><stop offset="1" stop-color="#a5672f"/></linearGradient>
+        <radialGradient id="steel" cx=".36" cy=".28" r=".85"><stop stop-color="#4f8f86"/><stop offset="1" stop-color="#1f4f4e"/></radialGradient>
+      </defs>
+      <path fill="#f4cd98" d="M0 0h400v230H0z"/>
+      <path fill="#e9b67b" d="M0 0h400v14H0z"/>
+      <rect x="22" y="70" width="104" height="116" rx="8" fill="#8f5a2c"/>
+      <path fill="url(#sky)" d="M30 78h88v100H30z"/>
+      <circle cx="96" cy="98" r="10" fill="#fff1b0"/>
+      <path fill="#3d9fce" d="M30 146h88v32H30z"/><path fill="#6bb35c" d="M30 150q22-22 48-4v4z"/>
+      <path fill="#8f5a2c" d="M71 78h6v100h-6zM30 122h88v5H30z"/>
+      <path fill="#8f5a2c" d="M290 92h96v8h-96z"/>
+      <path fill="#1a7f45" d="M298 58h12v34h-12z"/><path fill="#c23b32" d="M312 52h11v40h-11z"/><path fill="#1f66b5" d="M325 60h13v32h-13z"/>
+      <path fill="#d98a4e" d="M352 74h24l-4 18h-16z"/><path fill="#3f8f4c" d="M364 76q-20-14-14-30 16 6 14 30 0-26 18-28 2 20-18 28"/>
+      <path fill="url(#wood)" d="M0 222h400v134H0z"/><path fill="#dc9d5b" d="M0 222h400v7H0z"/>
+      <ellipse cx="136" cy="332" rx="116" ry="18" fill="#7d4a1f"/><ellipse cx="318" cy="337" rx="62" ry="11" fill="#7d4a1f"/>
+      <g transform="translate(124 220) scale(.95) translate(-200 -196)">
+      <circle cx="200" cy="200" r="120" fill="#163c3c"/><circle cx="200" cy="196" r="118" fill="url(#steel)"/>
+      <circle cx="200" cy="196" r="22" fill="#1b4847"/>
+      <g id="pads"></g></g>
+      <image id="own" href="img/owner.png" x="238" y="166" width="162" height="173"/>
+      <path fill="#fff" d="M232 116h152a12 12 0 0 1 12 12v18a12 12 0 0 1-12 12h-52l-9 10-9-10h-82a12 12 0 0 1-12-12v-18a12 12 0 0 1 12-12z"/>
+      <text x="308" y="143" text-anchor="middle" font-size="17" font-weight="900" fill="#1d2b3a">成為空靈鼓達人吧！</text>
+    </svg>
+  </div>
+  <p class="tip">點點看，先聽八個音。藍色左手，橘色右手。</p>
+  <div class="pick" id="pick" aria-label="選第幾堂"></div>
+  <section>
+    <h2 id="lt"></h2><p class="song" id="ls"></p><ul id="lg"></ul>
+  </section>
+  <section><h3 id="vh"></h3><video id="v" controls playsinline preload="none"></video></section>
+  <section><h3>60 分鐘怎麼走</h3><div class="bar" id="bar"></div><ul class="flow" id="flow"></ul></section>
+  <section><h3>自己敲一次</h3><p id="pt" style="margin-bottom:12px"></p><a class="btn go" id="pl" href="../index.html">打開互動練習室</a></section>
+  <section><h3>孩子可能會這樣</h3><div id="qa"></div></section>
+  <section><h3>出門前看一眼</h3><div id="kit"></div></section>
+  <section><p class="note" id="ext"></p></section>
+  <div class="dock"><button class="btn ready" id="ready"></button></div>
+</main>
+
+
+<dialog id="dlg" aria-labelledby="dh"><div class="badge" id="bd"></div><h2 id="dh">這堂備好了！</h2><p>下課後想改，再回來看就好。</p><button class="btn go" id="next"></button><button class="btn" id="close">留在小屋</button></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const kit=['空靈鼓，數量和人數一致','鼓棒，每人兩支','簡譜，後排也看得清楚'];
+const D=[
+{t:'初踏仙途',s:'小蜜蜂',v:'2:24',g:['認識空靈鼓和教具','正確握棒與敲擊','看懂簡譜，敲出小蜜蜂'],f:[['開場與班規',10],['秀課、發教具',10],['握棒敲擊，只敲桌面',15],['簡譜與演奏',25]],q:[['敲出來悶悶的','多半是握太緊，或鼓棒壓在鼓面上。請他放鬆，敲完就讓鼓棒彈起來。'],['另一隻手敲不好','非慣用手本來就比較悶。巡堂時幫他調整握姿。'],['全班太吵','找出亂敲的同學，提醒輕輕敲。喊「大眼睛」，全班回「看這裡」，手離開鼓棒。']],k:['數字貼紙、收納包、鼓棒架'],e:'小蜜蜂第二段'},
+{t:'陰陽流轉',s:'小星星',v:'2:31',g:['知道空靈的聲音從哪裡來','學會左右手分工','敲出完整的小星星'],f:[['開場與複習',10],['發音原理、聲音實驗',18],['左右手交替',12],['小星星',20]],q:[['實驗聽不出差別','改由老師在講桌統一示範。'],['左右手敲錯','先看鼓有沒有擺正，再看手。'],['兩手速度不一樣','放慢全班速度，讓非慣用手跟得上。']],k:['手機，聲音實驗計時用'],e:'瑪麗有隻小綿羊'},
+{t:'材質煉成',s:'兩隻老虎',v:'2:34',g:['認識空靈鼓的材質','認識休止符、全音符、二分音符','敲出兩隻老虎'],f:[['開場與複習',10],['材質與敲擊實驗',18],['節奏與秒數活動',12],['兩隻老虎',20]],q:[['實驗時到處亂敲','先口頭提醒，嚴重時收回鼓棒。'],['音符形狀搞混','演奏先以簡譜為主。'],['每個人數的秒數不同','老師用手機統一帶。']],k:['手機，數秒用'],n:'最後兩句的低音 So，8 音鼓敲不到。',e:'蝴蝶'},
+{t:'八陣演變',s:'我有一隻小毛驢',v:'2:37',g:['知道數字為什麼這樣排','認識四分、八分、十六分音符','敲出我有一隻小毛驢'],f:[['開場與複習',10],['排列與共振實驗',18],['節奏與活動',12],['小毛驢與收尾',20]],q:[['感覺不到共振','位置可能沒對準。由老師敲，請學生摸。'],['活動反應冷淡','加上肢體動作一起做。'],['手忙不過來','先安撫。打正確比好聽重要。']],k:['手機，數秒用'],e:'小毛驢第三、四句'},
+{t:'造化之形',s:'Do-Re-Mi',v:'2:18',g:['知道鼓為什麼圓、鋼片為什麼像水滴','認識附點音符','敲出 Do-Re-Mi'],f:[['開場與複習',10],['形狀與敲擊實驗',18],['附點音符與活動',12],['Do-Re-Mi 與收尾',20]],q:[['實驗聽不出差別','位置可能沒對準。由老師敲，請學生摸。'],['附點加法不熟','先帶觀念，演奏以簡譜為主。'],['看譜跟不上','縮小範圍，一段改成一句。']],k:[],e:'把兩段練習連起來演奏'},
+{t:'擊器傳承',s:'潑水歌',v:'2:19',g:['認識鼓棒的秘密，比較不同工具','用學過的音符做節奏大練習','敲出潑水歌'],f:[['開場與複習',10],['敲擊工具與實驗',18],['節奏大練習',12],['潑水歌與收尾',20]],q:[['實驗時到處亂敲','先勸導，嚴重時收回鼓棒。'],['秒數對不上','喊口號帶速度，再用手機對齊。'],['看譜跟不上','一段改成一句。']],k:['原子筆和尺，敲擊實驗用'],e:'把兩段練習連起來演奏'},
+{t:'音律天樞',s:'菊花台',v:'2:12',g:['認識五線譜和音譜記號','知道音符在五線譜上的位置','敲出菊花台'],f:[['開場、複習、熱身',15],['認識五線譜',20],['活動：畫譜',5],['菊花台與收尾',20]],q:[['音符位置搞混','先帶觀念。演奏以簡譜為主，五線譜是補充。'],['活動反應冷淡','請學生上台畫。'],['看譜跟不上','一段改成一句。']],k:['紙和筆，畫五線譜用'],e:'把兩段練習連起來演奏'},
+{t:'樂章法印',s:'依班級狀況選曲',v:'2:15',g:['認識五線譜上的五種記號','用小活動確認學生看得懂','敲出兩段新的簡譜練習'],f:[['開場、複習、熱身',15],['認識五線譜',20],['活動',5],['簡譜練習與收尾',20]],q:[['記號搞混','先帶觀念。演奏以簡譜為主，五線譜是補充。'],['活動反應冷淡','請學生上台操作。'],['看譜跟不上','一段改成一句。']],k:['紙和筆，畫五線譜用'],n:'這堂的練習曲不在練習室，請看教案簡譜。練習室可以拿來複習前面的童謠。',e:'簡譜練習三和四'}];
+const C=['#1a7f45','#ffc531','#2f8fc4','#d9653b'],N='一二三四五六七八';
+let cur=0,done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('hut-drum')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('hut-drum',JSON.stringify([...done]))}catch(e){}};
+
+// 學生面對鼓的角度：左 1 5 3 7、右 6 2 高音1 4（從右上 6 開始順時針，整面轉 22.5 度）
+const ring=['6','2','H','4','7','3','5','1'],midi={1:60,2:62,3:64,4:65,5:67,6:69,7:71,'H':72},say={1:'Do',2:'Re',3:'Mi',4:'Fa',5:'Sol',6:'La',7:'Si','H':'高音 Do'};
+let ac;
+const hit=(k,g)=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const f=440*2**((midi[k]-69)/12),t=ac.currentTime;
+ for(const [m,a,d] of [[1,.32,2.6],[2,.1,1.5],[3,.035,.7]]){const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f*m;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(a,t+.006);v.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)}
+ g.classList.add('hit');setTimeout(()=>g.classList.remove('hit'),220)};
+$('pads').innerHTML=ring.map((k,i)=>{const s=1.12-(midi[k]-60)*.022,left='1357'.includes(k);return `<g class="pad" data-k="${k}" role="button" tabindex="0" aria-label="${say[k]}" transform="translate(200 196) rotate(${i*45+22.5}) translate(0 -74) scale(${s})"><circle r="29" fill="transparent"/><path class="t" fill="#8cc3b8" stroke="#143b3a" stroke-width="3" d="M0 30C-12 14-25 8-25-8a25 25 0 0 1 50 0C25 8 12 14 0 30Z"/><g transform="translate(0 -6) rotate(${-i*45-22.5})"><circle r="14" fill="${left?'#1f66b5':'#c65a12'}"/><text text-anchor="middle" y="${k==="H"?8:6}" font-size="${k==="H"?15:17}" font-weight="700" fill="#fff">${k==="H"?1:k}</text>${k==="H"?`<circle cy="-10.5" r="2.2" fill="#fff"/>`:""}</g></g>`}).join('');
+for(const g of document.querySelectorAll('.pad')){g.addEventListener('pointerdown',()=>hit(g.dataset.k,g));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(g.dataset.k,g)}})}
+
+const own=$('own');own.onclick=()=>own.classList.add('hop');own.onanimationend=()=>own.classList.remove('hop');own.onclick();
+
+const marks=()=>{$('pick').innerHTML=D.map((d,i)=>`<button data-i="${i}" class="${done.has(i)?'ok':''}" aria-pressed="${i===cur}" aria-label="第${N[i]}堂${done.has(i)?'，已備好':''}">${i+1}</button>`).join('');
+ $('ready').textContent=done.has(cur)?`第${N[cur]}堂已備好，按一下取消`:`第${N[cur]}堂，我備好了`};
+const show=i=>{cur=i;const d=D[i];
+ $('lt').textContent=`第${N[i]}堂　${d.t}`;$('ls').textContent=i===7?d.s:`這堂會敲《${d.s}》`;
+ $('lg').innerHTML=d.g.map(x=>`<li>${x}</li>`).join('');
+ $('vh').textContent=`先看導覽影片，${d.v}`;const v=$('v');v.pause();v.poster=`img/l${i+1}.jpg`;v.src=`video/l${i+1}.mp4`;
+ $('bar').innerHTML=d.f.map((x,j)=>`<i style="flex:${x[1]};background:${C[j]}"></i>`).join('');
+ $('flow').innerHTML=d.f.map((x,j)=>`<li><b style="background:${C[j]}"></b><span>${x[0]}</span><span>${x[1]} 分</span></li>`).join('');
+ $('pt').textContent=(i===7?'':i>3?'這堂的曲目請看教案簡譜。練習室可以拿來複習前面的童謠。':`打開後選《${d.s}》，先聽一次，再跟著敲。`)+(d.n||'');
+ $('qa').innerHTML=d.q.map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('');
+ $('kit').innerHTML=[...kit,...d.k].map((x,j)=>`<label><input type="checkbox" id="k${j}">${x}</label>`).join('');
+ $('ext').textContent=`上 90 分鐘的班，可以加上：${d.e}，還有藏音閣音樂欣賞。`;marks()};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i;show(i);$('pick').children[i].focus()}};
+$('ready').onclick=()=>{if(done.delete(cur)){save();marks();return}done.add(cur);save();marks();$('bd').innerHTML=`夢幻空靈鼓<br>第${N[cur]}堂<br>已備好`;$('next').textContent=cur<7?`看第${N[cur+1]}堂`:'回到第一堂';$('dlg').showModal()};
+$('next').onclick=()=>{$('dlg').close();show((cur+1)%8);scrollTo(0,0)};$('close').onclick=()=>$('dlg').close();
+show(0);
+}
+</script>
+</body>
+</html>

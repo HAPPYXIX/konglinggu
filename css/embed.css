@@ -1,0 +1,13 @@
+/* 和島嶼版合併（2026-12-10） */
+/* 頁首的「進入島嶼世界」 */
+.island-link { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none; color: #1f3b30; background: #f6e7b8; border: 1px solid #c9a24a; white-space: nowrap; }
+.island-link:hover { background: #fff1c8; }
+.island-link svg { width: 18px; height: 18px; }
+@media (max-width: 900px) { .island-link { order: 1; align-self: center; padding: 6px 12px; font-size: 13px; } }
+/* 嵌入模式：島嶼版的全螢幕面板裡 */
+html.embed .top { display: none !important; }
+html.embed body { padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important; }
+html.embed body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: calc(64px + env(safe-area-inset-top, 0px)); z-index: 998; background: #e7e9dfee; backdrop-filter: blur(6px); box-shadow: 0 1px 0 #0001; }
+.embed-back { position: fixed; left: 10px; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 999; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #c9a24a; background: #fbf8ee; color: #1f3b30; font: 700 15px/1 "Noto Sans TC", sans-serif; box-shadow: 0 4px 12px #0002; cursor: pointer; }
+:root[data-theme="dark"].embed body::before { background: #141a1cee; }
+html.rg-open .embed-back, html.rg-open body::before { display: none; }
